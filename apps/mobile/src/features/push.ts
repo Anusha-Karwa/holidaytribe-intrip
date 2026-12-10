@@ -1,6 +1,7 @@
 import Constants from 'expo-constants';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
+import { addDaysToDateString, zonedToUtc } from '@ht/shared';
 import { api } from '../lib/api';
 
 if (Platform.OS !== 'web') {
@@ -43,5 +44,33 @@ export async function localNotify(title: string, body: string) {
     await Notifications.scheduleNotificationAsync({ content: { title, body }, trigger: null });
   } catch {
     /* ignore */
+  }
+}
+
+/**
+ * Local reminders to refresh the offline pack 7 days and 24 hours before departure (BUILD_SPEC §15),
+ * at 10:00 trip-local. Idempotent: re-scheduling replaces the previous reminder for the trip.
+ */
+export async function schedulePackReminders(
+  trip: { id: string; startDate: string; timezone: string },
+  title: string,
+  body: string,
+  now = new Date(),
+) {
+  if (Platform.OS === 'web') return;
+  for (const days of [7, 1]) {
+    const identifier = `pack-${days}d-${trip.id}`;
+    try {
+      await Notifications.cancelScheduledNotificationAsync(identifier);
+      const at = zonedToUtc(`${addDaysToDateString(trip.startDate, -days)}T10:00:00`, trip.timezone);
+      if (at.getTime() <= now.getTime()) continue;
+      await Notifications.scheduleNotificationAsync({
+        identifier,
+        content: { title, body, data: { url: '/settings' } },
+        trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at },
+      });
+    } catch {
+      /* permissions not granted, or unsupported */
+    }
   }
 }

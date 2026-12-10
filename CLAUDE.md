@@ -39,6 +39,14 @@
 - Client analytics go through `POST /api/analytics` with an allow-list of event names: add new names there.
 - `pnpm-workspace` uses `node-linker=hoisted` (Expo requirement).
 
+## Conventions (from Phase 3)
+
+- Triage lives in `@ht/shared/triage` (rules first; `askModel` when no rule matched; `fallbackSeverity` when there is no model). Help-sheet issues: `HELP_ISSUES` + `helpSeverity`.
+- SMS fallback format: `formatSupportSms` / `parseSupportSms` (shared, tested).
+- Tickets: `lib/services/tickets.ts` (`createTicket` is idempotent on the first message's `clientMessageId`; SEV1 gets a fixed safety reply, never LLM text). SLA: SEV1 60 s, SEV2 10 min, SEV3 2 h.
+- Chat protocol: `@ht/shared/chat` (`ChatEvent` NDJSON, `UiCard`). Mobile streams with `expo/fetch` (`src/features/avniStream.ts`).
+- Pure mobile logic (sos.ts, offlineAnswer.ts) must not import `features/trip.ts` (it pulls expo-notifications into tests).
+
 ## Decisions
 
 - (Phase 0) Gemini defaults: fast `gemini-3.5-flash-lite`, smart `gemini-3.8-flash`, embed `gemini-embedding-001` @ 768 dims — to be re-verified (function calling) in Phase 4.

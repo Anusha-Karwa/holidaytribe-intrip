@@ -1,0 +1,12 @@
+# SOS works without signing in and without network.
+appId: com.holidaytribe.intrip
+---
+- launchApp:
+    clearState: true
+- setAirplaneMode: enabled
+- tapOn: 'Emergency? Open SOS'
+- assertVisible:
+    id: 'sos-call-local'
+- assertVisible: 'Call Holiday Tribe 24x7'
+- assertVisible: 'No saved trip on this phone — showing general emergency numbers.'
+- setAirplaneMode: disabled

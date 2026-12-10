@@ -1,3 +1,5 @@
+import i18n from 'i18next';
+import { schedulePackReminders } from './push';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { api, OfflineError } from '../lib/api';
@@ -91,7 +93,10 @@ export function usePack(tripId: string | null) {
       } catch (e) {
         if (!(e instanceof OfflineError)) console.warn('[pack] sync failed', e);
       }
-      return loadPack(tripId!);
+      const pack = await loadPack(tripId!);
+      if (pack && getTripPhase(pack.trip, deviceNow()) === 'pre_trip')
+        void schedulePackReminders(pack.trip, i18n.t('offline.packOutdated'), i18n.t('offline.download'));
+      return pack;
     },
   });
 }

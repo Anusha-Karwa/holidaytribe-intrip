@@ -8,3 +8,5 @@ export * from './kbText';
 export * from './demo';
 export * from './readiness';
 export * from './faq';
+export * from './triage';
+export * from './chat';

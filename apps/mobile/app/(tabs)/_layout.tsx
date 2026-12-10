@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Tabs } from 'expo-router';
+import { Tabs, usePathname } from 'expo-router';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { HelpFab } from '../../src/components/HelpFab';
@@ -10,6 +10,7 @@ import { colors } from '../../src/theme/tokens';
 export default function TabsLayout() {
   const { t } = useTranslation();
   useTrips();
+  const path = usePathname();
   return (
     <View style={{ flex: 1 }}>
       <Tabs
@@ -59,7 +60,7 @@ export default function TabsLayout() {
       <View style={{ position: 'absolute', top: 0, left: 0, right: 0 }} pointerEvents="box-none">
         <OfflineBanner />
       </View>
-      <HelpFab />
+      {path === '/avni' ? null : <HelpFab />}
     </View>
   );
 }

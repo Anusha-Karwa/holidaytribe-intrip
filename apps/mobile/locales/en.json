@@ -47,7 +47,8 @@
     "download": "Download offline pack",
     "redownload": "Re-download",
     "downloading": "Downloading…",
-    "version": "Version {{v}} · saved {{when}}"
+    "version": "Version {{v}} · saved {{when}}",
+    "urgent": "This sounds urgent. I'm offline, so send it to our team by SMS now — or open SOS."
   },
   "auth": {
     "welcome": "Welcome to Holiday Tribe",
@@ -304,7 +305,17 @@
       "SEV4": "Info"
     },
     "resolved": "Resolved",
-    "replyPlaceholder": "Write a message"
+    "replyPlaceholder": "Write a message",
+    "pickIssue": "What happened?",
+    "smsReady": "You're offline. Your message is ready in SMS — press send.",
+    "smsCopy": "SMS isn't available here. Copy this and send it to {{number}}, or call us.",
+    "queued": "We'll also send this when you're back online.",
+    "yourTickets": "Your conversations",
+    "noTickets": "No conversations yet",
+    "sosSent": "SOS sent. Our team is calling you.",
+    "callUs": "Call Holiday Tribe",
+    "waiting": "Waiting for our team",
+    "pending": "Sending when online…"
   },
   "sos": {
     "title": "SOS",
@@ -321,7 +332,17 @@
     "alertSent": "Our team has been alerted. Someone will call you within 5 minutes.",
     "alertContact": "Alert my emergency contact",
     "smsBody": "SMS that will be sent",
-    "noSms": "SMS isn't available on this device. Copy the text and call us."
+    "noSms": "SMS isn't available on this device. Copy the text and call us.",
+    "contactSms": "I need help. I am at {{loc}} — {{name}} (Holiday Tribe trip {{code}})",
+    "copyText": "Copy text",
+    "savedTrip": "From your saved trip",
+    "genericInfo": "No saved trip on this phone — showing general emergency numbers.",
+    "verifyNote": "Please verify before relying on it",
+    "away": "{{km}} km away",
+    "callTeamInstead": "Call our 24x7 line",
+    "alerting": "Alerting our team…",
+    "smsReady": "Your message is ready in SMS. Press send.",
+    "expert": "Your trip expert: {{name}}"
   },
   "edit": {
     "title": "Change {{title}}",

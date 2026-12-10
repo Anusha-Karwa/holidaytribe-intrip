@@ -1,0 +1,44 @@
+{
+  "_note": "Bundled SOS fallback used when no trip is saved on this phone (logged out, first open, no network). Embassy entries must be verified before launch.",
+  "default": { "country": "International", "numbers": [{ "label": "Emergency", "number": "112" }] },
+  "countries": {
+    "Indonesia": {
+      "numbers": [
+        { "label": "All emergencies", "number": "112" },
+        { "label": "Police", "number": "110" },
+        { "label": "Ambulance", "number": "118" }
+      ],
+      "embassy": {
+        "name": "Consulate General of India, Bali",
+        "phone": "+62361259502",
+        "address": "Jalan Raya Puputan No. 163, Renon, Denpasar, Bali 80235",
+        "verifyBeforeLaunch": true
+      }
+    },
+    "Thailand": {
+      "numbers": [
+        { "label": "Tourist police", "number": "1155" },
+        { "label": "Police", "number": "191" },
+        { "label": "Ambulance", "number": "1669" }
+      ],
+      "embassy": {
+        "name": "Embassy of India, Bangkok",
+        "phone": "+6622580300",
+        "address": "46 Soi Prasarnmitr, Sukhumvit 23, Bangkok 10110",
+        "verifyBeforeLaunch": true
+      }
+    },
+    "United Arab Emirates": {
+      "numbers": [
+        { "label": "Police", "number": "999" },
+        { "label": "Ambulance", "number": "998" }
+      ],
+      "embassy": {
+        "name": "Consulate General of India, Dubai",
+        "phone": "+97143971222",
+        "address": "Al Hamriya, Diplomatic Enclave, Bur Dubai",
+        "verifyBeforeLaunch": true
+      }
+    }
+  }
+}

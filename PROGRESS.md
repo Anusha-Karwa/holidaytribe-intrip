@@ -6,7 +6,7 @@
 - [x] Phase 0: Plan (approved: PGlite, defaults)
 - [x] Phase 1: Foundations — monorepo, db (schema/migrations/pgvector/seed), shared (phase/money/time), adapters + mocks, auth, access control, health
 - [x] Phase 2: Mobile shell + Trip Home + Plan (auth, onboarding, 3 Trip Home phases, Plan/booking detail, driver card, documents, visa, destination kit, inbox, settings + demo panel; later-phase routes stubbed)
-- [ ] Phase 3: Offline-first
+- [x] Phase 3: Offline-first (SOS logged-out/offline + bundled fallback, Help sheet → ticket or SMS, ticket chat with outbox, offline Avni via FAQ + device triage, server de-dup by clientMessageId, pack reminders 7d/24h, Maestro flows). Triage (§10.2) built early here: 56 tests
 - [ ] Phase 4: Avni chat
 - [ ] Phase 5: Support, severity, handover, Ops Console v1
 - [ ] Phase 6: Booking edits
@@ -32,8 +32,11 @@ Gates: `pnpm typecheck && pnpm lint && pnpm test`.
 | ----- | ------ | --- | --- | ------ |
 | 1     | 32     | 11  | 34  | —      |
 | 2     | 45     | 11  | 52  | 9      |
+| 3     | 101    | 11  | 58  | 18     |
 
 ## Known issues / environment notes
+
+- Maestro flows (`apps/mobile/.maestro/`) need a device or simulator; they were not run here. The same paths were checked in headless Chromium against the Expo web build (force offline → Plan/Kit/Avni offline answers, logged-out SOS, Help → ticket chat).
 
 - Expo web build: `pnpm --filter @ht/mobile export:web`; verified with headless Chromium (login → Trip Home → Plan → Kit → Settings → Documents → Visa → Inbox, no console errors). CORS for the web build lives in `apps/web/proxy.ts` (`CORS_ORIGINS`; localhost/LAN allowed in dev).
 - Seed ids are UUID-shaped but not RFC-variant: validate ids with `z.guid()`, not `z.uuid()`.

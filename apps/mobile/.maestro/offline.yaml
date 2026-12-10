@@ -1,0 +1,47 @@
+# Phase 3 acceptance: with "force offline", vouchers, addresses, kit, SOS and offline answers work.
+# Run on a device/simulator with the app installed (Expo dev build or Expo Go):  maestro test .maestro/offline.yaml
+appId: com.holidaytribe.intrip
+---
+- launchApp:
+    clearState: true
+- tapOn: 'Continue as Priya (Bali family)'
+- extendedWaitUntil:
+    visible: 'Trip readiness'
+    timeout: 20000
+# Let the offline pack download, then go offline via the demo panel.
+- tapOn:
+    id: 'tab-plan'
+- assertVisible: 'Saved offline'
+- openLink: 'holidaytribe://settings'
+- tapOn:
+    id: 'force-offline'
+- back
+- tapOn:
+    id: 'tab-plan'
+- assertVisible: "You're offline. Your trip is saved on this phone."
+- tapOn: 'Sawah Indah Private Pool Villas, Ubud'
+- assertVisible: 'Show to driver'
+- back
+- openLink: 'holidaytribe://kit/emergency'
+- assertVisible: 'All emergencies: 112'
+- back
+- tapOn:
+    id: 'tab-avni'
+- assertVisible: "You're offline. I can still answer from your saved trip."
+- tapOn:
+    id: 'avni-input'
+- inputText: 'hotel address'
+- tapOn:
+    id: 'avni-send'
+- assertVisible: 'Answered from your saved trip'
+- tapOn:
+    id: 'avni-input'
+- inputText: 'driver nahi aaya airport pe'
+- tapOn:
+    id: 'avni-send'
+- assertVisible:
+    id: 'send-by-sms'
+- openLink: 'holidaytribe://sos'
+- assertVisible:
+    id: 'sos-call-local'
+- assertVisible: 'Alert Holiday Tribe'

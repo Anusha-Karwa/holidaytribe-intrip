@@ -44,7 +44,9 @@ export function TimelineItem({
           <T variant="label" style={{ fontWeight: '700' }}>
             {booking.type === 'insurance' ? '—' : fmtTime(booking.startAt, tz)}
           </T>
-          {dayDate && booking.type !== 'insurance' && formatInTimeZone(new Date(booking.startAt), tz, 'yyyy-MM-dd') !== dayDate ? (
+          {dayDate &&
+          booking.type !== 'insurance' &&
+          formatInTimeZone(new Date(booking.startAt), tz, 'yyyy-MM-dd') !== dayDate ? (
             <T variant="caption" color={colors.inkMuted} style={{ textAlign: 'center' }}>
               {formatInTimeZone(new Date(booking.startAt), tz, 'EEE d MMM')}
             </T>
