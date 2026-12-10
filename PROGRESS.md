@@ -1,10 +1,11 @@
 # PROGRESS
 
 ## Phase checklist
+
 - [x] Step Zero: folder, BUILD_SPEC.md, CLAUDE.md, PROGRESS.md, git init
 - [x] Phase 0: Plan (approved: PGlite, defaults)
 - [x] Phase 1: Foundations — monorepo, db (schema/migrations/pgvector/seed), shared (phase/money/time), adapters + mocks, auth, access control, health
-- [ ] Phase 2: Mobile shell + Trip Home + Plan
+- [x] Phase 2: Mobile shell + Trip Home + Plan (auth, onboarding, 3 Trip Home phases, Plan/booking detail, driver card, documents, visa, destination kit, inbox, settings + demo panel; later-phase routes stubbed)
 - [ ] Phase 3: Offline-first
 - [ ] Phase 4: Avni chat
 - [ ] Phase 5: Support, severity, handover, Ops Console v1
@@ -16,19 +17,27 @@
 - [ ] Phase 11: Polish and demo
 
 ## How to run
+
 ```bash
 pnpm install && pnpm setup:env && pnpm db:seed && pnpm dev
 curl localhost:3000/api/health
 curl -X POST localhost:3000/api/auth/demo-login -H 'content-type: application/json' -d '{"persona":"priya"}'
 ```
+
 Gates: `pnpm typecheck && pnpm lint && pnpm test`.
 
 ## Test counts
-| Phase | shared | db | web | mobile |
-|---|---|---|---|---|
-| 1 | 32 | 11 | 34 | — |
+
+| Phase | shared | db  | web | mobile |
+| ----- | ------ | --- | --- | ------ |
+| 1     | 32     | 11  | 34  | —      |
+| 2     | 45     | 11  | 52  | 9      |
 
 ## Known issues / environment notes
+
+- Expo web build: `pnpm --filter @ht/mobile export:web`; verified with headless Chromium (login → Trip Home → Plan → Kit → Settings → Documents → Visa → Inbox, no console errors). CORS for the web build lives in `apps/web/proxy.ts` (`CORS_ORIGINS`; localhost/LAN allowed in dev).
+- Seed ids are UUID-shaped but not RFC-variant: validate ids with `z.guid()`, not `z.uuid()`.
+
 - Build runs in a cloud container: no iOS/Android simulator, so Maestro e2e and "real airplane mode" checks must be run on the user's machine/phone. Mobile is verified here via typecheck, Jest/RNTL and Expo web export.
 - PGlite is single-process: stop `pnpm dev` before `pnpm db:seed`. The web app auto-migrates/seeds an empty PGlite DB.
 - TypeScript pinned to 6.0.x: TS 7.0 is out but typescript-eslint supports `<6.1`.

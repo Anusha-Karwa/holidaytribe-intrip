@@ -25,10 +25,11 @@ export const updateMeSchema = z
     emergencyContactPhone: phoneSchema,
     expoPushToken: z.string().max(200),
     locationConsent: z.boolean(),
+    onboarded: z.boolean(),
   })
   .partial();
 
-export const uuidSchema = z.uuid();
+export const uuidSchema = z.guid();
 
 export type OtpRequest = z.infer<typeof otpRequestSchema>;
 export type OtpVerify = z.infer<typeof otpVerifySchema>;

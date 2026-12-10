@@ -5,3 +5,6 @@ export * from './phase';
 export * from './schemas';
 export * from './types';
 export * from './kbText';
+export * from './demo';
+export * from './readiness';
+export * from './faq';

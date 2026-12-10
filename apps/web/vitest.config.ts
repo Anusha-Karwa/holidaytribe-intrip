@@ -14,6 +14,7 @@ export default defineConfig({
       JWT_SECRET: 'test-secret-test-secret-test-secret-1234',
       CRON_SECRET: 'test-cron-secret',
       MOCK_LLM: 'true',
+      MOCK_WEATHER: 'true',
     },
   },
 });

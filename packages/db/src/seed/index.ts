@@ -360,15 +360,13 @@ export async function seedDemo(handle: DbHandle, opts: SeedOptions = {}): Promis
         `Price paid: ${formatINR(b.pricePaise)} (incl. taxes)`,
       ]);
       voucherFileId = sid(`file:voucher:${b.key}`);
-      await db
-        .insert(s.fileBlobs)
-        .values({
-          id: voucherFileId,
-          contentType: 'application/pdf',
-          filename: `${b.key}.pdf`,
-          bytes: pdf,
-          size: pdf.length,
-        });
+      await db.insert(s.fileBlobs).values({
+        id: voucherFileId,
+        contentType: 'application/pdf',
+        filename: `${b.key}.pdf`,
+        bytes: pdf,
+        size: pdf.length,
+      });
       if (opts.voucherDir) writeFileSync(join(opts.voucherDir, `${b.key}.pdf`), pdf);
     }
     const details = { ...b.details };
@@ -401,15 +399,13 @@ export async function seedDemo(handle: DbHandle, opts: SeedOptions = {}): Promis
       supplierItemId: b.supplierItemKey ? sid(b.supplierItemKey) : null,
     });
     if (voucherFileId) {
-      await db
-        .insert(s.documents)
-        .values({
-          id: sid(`doc:voucher:${b.key}`),
-          tripId,
-          kind: b.type === 'insurance' ? 'insurance' : 'voucher',
-          title: b.title,
-          fileId: voucherFileId,
-        });
+      await db.insert(s.documents).values({
+        id: sid(`doc:voucher:${b.key}`),
+        tripId,
+        kind: b.type === 'insurance' ? 'insurance' : 'voucher',
+        title: b.title,
+        fileId: voucherFileId,
+      });
     }
   }
 
@@ -420,57 +416,49 @@ export async function seedDemo(handle: DbHandle, opts: SeedOptions = {}): Promis
       ['Demo placeholder. No real passport data is stored in seed data.'],
     );
     const fileId = sid(`file:passport:${who}`);
-    await db
-      .insert(s.fileBlobs)
-      .values({
-        id: fileId,
-        contentType: 'application/pdf',
-        filename: `passport-${who}.pdf`,
-        bytes: pdf,
-        size: pdf.length,
-      });
-    await db
-      .insert(s.documents)
-      .values({
-        id: sid(`doc:passport:${who}`),
-        tripId: TRIP_IDS.bali,
-        memberId: m('bali', who),
-        kind: 'passport',
-        title: 'Passport',
-        fileId,
-        expiresOn: addDaysToDateString(baliStart, 900),
-      });
+    await db.insert(s.fileBlobs).values({
+      id: fileId,
+      contentType: 'application/pdf',
+      filename: `passport-${who}.pdf`,
+      bytes: pdf,
+      size: pdf.length,
+    });
+    await db.insert(s.documents).values({
+      id: sid(`doc:passport:${who}`),
+      tripId: TRIP_IDS.bali,
+      memberId: m('bali', who),
+      kind: 'passport',
+      title: 'Passport',
+      fileId,
+      expiresOn: addDaysToDateString(baliStart, 900),
+    });
   }
 
   // ── destination kit, add-ons
   const kits: KitSeed[] = [...baliKit, ...thaiKit, ...dubaiKit];
-  await db
-    .insert(s.destinationKit)
-    .values(
-      kits.map((k, i) => ({
-        id: sid(`kit:${k.country}:${k.city ?? ''}:${k.section}:${i}`),
-        country: k.country,
-        city: k.city ?? null,
-        section: k.section,
-        content: k.content,
-        isSample: k.isSample,
-      })),
-    );
-  await db
-    .insert(s.addonCatalog)
-    .values(
-      baliAddons.map((a) => ({
-        id: sid(a.key),
-        destinationCity: a.destinationCity,
-        title: a.title,
-        description: a.description,
-        pricePaisePerPerson: a.pricePaisePerPerson,
-        durationMinutes: a.durationMinutes,
-        tags: a.tags,
-        pickupIncluded: a.pickupIncluded,
-        availableSlots: a.availableSlots,
-      })),
-    );
+  await db.insert(s.destinationKit).values(
+    kits.map((k, i) => ({
+      id: sid(`kit:${k.country}:${k.city ?? ''}:${k.section}:${i}`),
+      country: k.country,
+      city: k.city ?? null,
+      section: k.section,
+      content: k.content,
+      isSample: k.isSample,
+    })),
+  );
+  await db.insert(s.addonCatalog).values(
+    baliAddons.map((a) => ({
+      id: sid(a.key),
+      destinationCity: a.destinationCity,
+      title: a.title,
+      description: a.description,
+      pricePaisePerPerson: a.pricePaisePerPerson,
+      durationMinutes: a.durationMinutes,
+      tags: a.tags,
+      pickupIncluded: a.pickupIncluded,
+      availableSlots: a.availableSlots,
+    })),
+  );
 
   // ── supplier price rules (mock supplier quotes, Phase 6)
   const bk = (key: string) => sid(`booking:${key}`);
@@ -599,16 +587,14 @@ export async function seedDemo(handle: DbHandle, opts: SeedOptions = {}): Promis
       kbRows.push({ source: 'trip', tripId, title: b.title, content: text, isSample: false });
     }
   }
-  await db
-    .insert(s.kbChunks)
-    .values(
-      kbRows.map((r, i) => ({
-        id: sid(`kb:${i}:${r.title}`),
-        ...r,
-        embedding: hashEmbed(r.content),
-        embeddingModel: MOCK_EMBED_MODEL,
-      })),
-    );
+  await db.insert(s.kbChunks).values(
+    kbRows.map((r, i) => ({
+      id: sid(`kb:${i}:${r.title}`),
+      ...r,
+      embedding: hashEmbed(r.content),
+      embeddingModel: MOCK_EMBED_MODEL,
+    })),
+  );
 
   await db.execute(sql`SELECT 1`);
   return { trips: 3, bookings: allBookings.length, kbChunks: kbRows.length, baliStart, thaiStart };

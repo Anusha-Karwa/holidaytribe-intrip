@@ -8,7 +8,7 @@
     "build": "next build",
     "start": "next start -p 3000",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "lint": "eslint lib app test",
+    "lint": "eslint lib app test proxy.ts",
     "test": "vitest run"
   },
   "dependencies": {

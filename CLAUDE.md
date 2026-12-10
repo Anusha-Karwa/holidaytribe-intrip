@@ -3,6 +3,7 @@
 **Source of truth:** `BUILD_SPEC.md` (read it at the start of every session). Progress lives in `PROGRESS.md`.
 
 ## Stack
+
 - Monorepo: pnpm workspaces + Turborepo, TypeScript strict, ESLint + Prettier.
 - `apps/mobile`: Expo (expo-router), TanStack Query, Zustand, i18next (EN/HI), expo-sqlite offline pack.
 - `apps/web`: Next.js App Router (API + Ops Console + `/r/[code]`), Tailwind + shadcn/ui, Recharts.
@@ -11,6 +12,7 @@
 - AI: Google Gemini via `@google/genai`; models from env. Mock LLM by default.
 
 ## Key rules
+
 - Runs with NO keys except optionally `DATABASE_URL`; every outside service behind an adapter with a mock (auto-mock when key missing).
 - AI never invents booking facts — all facts via tool calls. Avni never applies changes; only the traveller's tap.
 - SEV1 keywords skip the LLM (rules first). Triage runs on server and device.
@@ -20,6 +22,7 @@
 - Phase workflow: build → typecheck/lint/test → update PROGRESS.md + CLAUDE.md → commit → STOP and report.
 
 ## Conventions (from Phase 1)
+
 - Workspace packages are consumed as TS source (`main: src/index.ts`); Next uses `transpilePackages`.
 - DB columns: camelCase in TS, snake_case in SQL (`casing: 'snake_case'`). Enums are text enums from `@ht/shared/enums`.
 - Schema change → `pnpm db:generate` (drizzle-kit + embeds SQL into `packages/db/src/migrations.generated.ts`; never read the FS at runtime).
@@ -29,7 +32,15 @@
 - Adapters: `adapters()` registry; `setAdapterOverrides()` in tests. Files only via signed URLs (`signFileUrl`).
 - Web tests call route handlers directly against in-memory PGlite (`PGLITE_DIR=memory://`, see vitest.config.ts).
 
+## Conventions (from Phase 2)
+
+- Mobile: screens in `apps/mobile/app` (expo-router), UI kit in `src/components/ui.tsx`, data hooks in `src/features/trip.ts` (offline-first `usePack`). `api()` waits for auth hydration, throws `OfflineError` when offline / force-offline.
+- Platform splits use `.web.ts` files (secure store, SQLite, files). RNTL 14: `await render(...)`, `await fireEvent.press(...)`.
+- Client analytics go through `POST /api/analytics` with an allow-list of event names: add new names there.
+- `pnpm-workspace` uses `node-linker=hoisted` (Expo requirement).
+
 ## Decisions
+
 - (Phase 0) Gemini defaults: fast `gemini-3.5-flash-lite`, smart `gemini-3.8-flash`, embed `gemini-embedding-001` @ 768 dims — to be re-verified (function calling) in Phase 4.
 - (Phase 0) Local DB = PGlite until a Neon URL is provided.
 - (Phase 1) TypeScript 6.0.x (typescript-eslint peer range). ESLint 10 flat config at repo root.

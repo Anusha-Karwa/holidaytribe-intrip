@@ -64,7 +64,8 @@ const id = () => uuid().primaryKey().defaultRandom();
 const ts = () => timestamp({ withTimezone: true, mode: 'date' });
 const timestamps = {
   createdAt: ts().notNull().defaultNow(),
-  updatedAt: ts().notNull()
+  updatedAt: ts()
+    .notNull()
     .defaultNow()
     .$onUpdate(() => new Date()),
 };
