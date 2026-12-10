@@ -207,6 +207,7 @@ export function PrimaryButton({
   testID?: string;
 }) {
   const bg = tone === 'danger' ? colors.danger : tone === 'avni' ? colors.avni : colors.primary;
+  const fg = tone === 'avni' ? colors.onAvni : colors.primaryText;
   return (
     <Pressable
       testID={testID}
@@ -221,11 +222,11 @@ export function PrimaryButton({
       ]}
     >
       {loading ? (
-        <ActivityIndicator color={colors.primaryText} />
+        <ActivityIndicator color={fg} />
       ) : icon ? (
-        <Ionicons name={icon} size={20} color={colors.primaryText} />
+        <Ionicons name={icon} size={20} color={fg} />
       ) : null}
-      <Text style={styles.btnText}>{title}</Text>
+      <Text style={[styles.btnText, { color: fg }]}>{title}</Text>
     </Pressable>
   );
 }

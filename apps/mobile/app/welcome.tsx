@@ -38,7 +38,7 @@ export default function Welcome() {
         <T variant="heading" color={colors.inkMuted} style={{ textAlign: 'center' }}>
           {t('welcome.subtitle')}
         </T>
-        <T variant="caption" color={colors.avni}>
+        <T variant="caption" color={colors.avniInk}>
           {t('welcome.from')}
         </T>
       </View>
@@ -87,7 +87,7 @@ export default function Welcome() {
                 justifyContent: 'center',
               }}
             >
-              <T variant="label" color={colors.avni} style={{ fontWeight: '700' }}>
+              <T variant="label" color={colors.avniInk} style={{ fontWeight: '700' }}>
                 {String(i + 1)}
               </T>
             </View>

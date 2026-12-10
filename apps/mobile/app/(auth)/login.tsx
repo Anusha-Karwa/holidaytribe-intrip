@@ -98,7 +98,7 @@ export default function Login() {
             testID="demo-arjun"
             title={t('auth.demoArjun')}
             onPress={() => demo('arjun')}
-            color={colors.avni}
+            color={colors.avniInk}
           />
           <T variant="caption" color={colors.inkMuted}>
             {t('auth.demoHint')}

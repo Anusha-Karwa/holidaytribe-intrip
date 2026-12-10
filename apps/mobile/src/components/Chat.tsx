@@ -16,7 +16,7 @@ export function AvniAvatar({ size = 32 }: { size?: number }) {
         justifyContent: 'center',
       }}
     >
-      <T variant="label" color="#fff" style={{ fontWeight: '800' }}>
+      <T variant="label" color={colors.onAvni} style={{ fontWeight: '800' }}>
         A
       </T>
     </View>
@@ -136,7 +136,7 @@ export function ToolChip({ label }: { label: string }) {
       }}
     >
       <Ionicons name="sync" size={12} color={colors.avni} />
-      <T variant="caption" color={colors.avni}>
+      <T variant="caption" color={colors.avniInk}>
         {label}
       </T>
     </Row>

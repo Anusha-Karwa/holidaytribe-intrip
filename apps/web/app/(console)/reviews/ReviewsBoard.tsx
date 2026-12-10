@@ -194,7 +194,9 @@ export function ReviewsBoard() {
                 </div>
               ) : null}
               {f.comment ? <p className="text-sm">“{f.comment}”</p> : null}
-              {f.aiTags.length ? <p className="text-xs text-avni">AI tags: {f.aiTags.join(', ')}</p> : null}
+              {f.aiTags.length ? (
+                <p className="text-xs text-avni-ink">AI tags: {f.aiTags.join(', ')}</p>
+              ) : null}
               {f.ticketId ? (
                 <Link className="text-xs text-primary underline" href={`/tickets/${f.ticketId}`}>
                   Fix-it ticket opened

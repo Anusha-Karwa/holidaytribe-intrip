@@ -32,8 +32,10 @@ export function HelpFab({ bottom = 96 }: { bottom?: number }) {
         elevation: 5,
       })}
     >
-      <Ionicons name="help-buoy" size={22} color="#fff" />
-      <Text style={{ color: '#fff', fontWeight: '700', fontSize: type.label }}>{t('common.help')}</Text>
+      <Ionicons name="help-buoy" size={22} color={colors.onAvni} />
+      <Text style={{ color: colors.onAvni, fontWeight: '700', fontSize: type.label }}>
+        {t('common.help')}
+      </Text>
     </Pressable>
   );
 }

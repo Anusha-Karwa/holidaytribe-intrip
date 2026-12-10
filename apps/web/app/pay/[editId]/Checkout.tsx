@@ -57,7 +57,7 @@ export function Checkout(props: {
     <div className="mt-6 space-y-3">
       <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="afterInteractive" />
       {state === 'done' ? (
-        <p className="rounded-md bg-success-soft p-3 text-success">Paid. Returning you to the app…</p>
+        <p className="rounded-md bg-success-soft p-3 text-success-ink">Paid. Returning you to the app…</p>
       ) : (
         <Button size="lg" className="w-full" onClick={open} disabled={state === 'paying'}>
           Pay securely (Razorpay test)

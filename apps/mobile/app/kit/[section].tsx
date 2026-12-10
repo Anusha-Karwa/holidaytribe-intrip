@@ -63,7 +63,7 @@ export default function KitSection() {
               <T variant="label" color={colors.inkMuted}>
                 {r.note}
               </T>
-              <T variant="caption" color={colors.avni}>
+              <T variant="caption" color={colors.avniInk}>
                 {r.tags.map((x) => t(`kit.filters.${x}`, { defaultValue: x })).join(' · ')} ·{' '}
                 {t('common.sample')}
               </T>
@@ -161,7 +161,7 @@ export default function KitSection() {
                         {p.en}
                       </T>
                       <T variant="bodyBold">{p.local}</T>
-                      <T variant="caption" color={colors.avni}>
+                      <T variant="caption" color={colors.avniInk}>
                         {p.say}
                       </T>
                     </View>

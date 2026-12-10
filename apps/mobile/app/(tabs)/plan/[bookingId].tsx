@@ -204,7 +204,7 @@ export default function BookingDetail() {
           <SecondaryButton
             title={t('booking.helpWithThis')}
             icon="help-buoy"
-            color={colors.avni}
+            color={colors.avniInk}
             onPress={() => router.push({ pathname: '/help', params: { bookingId: b.id } })}
           />
         </View>

@@ -67,7 +67,7 @@ export function TimelineItem({
           {guardianNote ? (
             <Row>
               <Ionicons name="shield-checkmark" size={14} color={colors.success} />
-              <T variant="caption" color={colors.success} style={{ flex: 1 }}>
+              <T variant="caption" color={colors.successInk} style={{ flex: 1 }}>
                 {t('plan.byGuardian', { action: guardianNote })}
               </T>
             </Row>

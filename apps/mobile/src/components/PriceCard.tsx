@@ -66,7 +66,7 @@ export function PriceCard({
       <Divider />
       <Row style={{ justifyContent: 'space-between' }}>
         <T variant="bodyBold">{t('edit.difference')}</T>
-        <T variant="number" style={{ fontWeight: '800' }} color={d < 0 ? colors.success : colors.ink}>
+        <T variant="number" style={{ fontWeight: '800' }} color={d < 0 ? colors.successInk : colors.ink}>
           {formatINRDiff(d)}
         </T>
       </Row>
@@ -74,7 +74,7 @@ export function PriceCard({
         {t('edit.inclTaxes')}
       </T>
       {d < 0 ? (
-        <T variant="caption" color={colors.success}>
+        <T variant="caption" color={colors.successInk}>
           {t('edit.refundNote', { amount: inr(-d) })}
         </T>
       ) : null}

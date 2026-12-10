@@ -91,6 +91,13 @@
 - Charts (Ops Console): Recharts, palette `#257de0`, `#f47230`, `#00b894` in that fixed order, one axis per chart, legend above the plot for ≥ 2 series, and a "Show table" under every chart.
 - Trip Story: pure helpers in `apps/mobile/src/features/story.ts` (stats, route map projection, day captions; bookings use 1-based `dayIndex`). Photos never leave the device.
 
+## Conventions (from Phases 10–11)
+
+- Deploy: `apps/web/vercel.json` (root install, `db:migrate` on build, daily crons); frequent crons via cron-job.org (see `DEPLOY.md`). On Vercel the app refuses to start without `DATABASE_URL`.
+- Demo: `DEMO.md` is the script; `pnpm demo:e2e` (`scripts/demo-e2e.cjs`) must keep passing — update it when copy/testIDs change. `POST /api/ops/demo/reset` re-seeds (DEMO_MODE only).
+- Colours: brand tokens (`avni`, `success`, `warning`) are for fills and icons; text uses `avniInk` / `successInk` / `warningInk` (mobile tokens, `text-*-ink` in the console). Text on coral fills is dark (`onAvni`), never white.
+- Settings (and the Demo panel) open from the ⚙ in `HomeTitle` on Trip Home.
+
 ## Decisions
 
 - (Phase 0) Gemini defaults: fast `gemini-3.5-flash-lite`, smart `gemini-3.8-flash`, embed `gemini-embedding-001` @ 768 dims — to be re-verified (function calling) in Phase 4.

@@ -18,7 +18,7 @@ export default async function PayPage({ params }: { params: Promise<{ editId: st
     edit.status === 'awaiting_payment' && adapterModes().payments === 'razorpay' && !!edit.paymentRef;
   return (
     <main className="mx-auto max-w-md p-6">
-      <p className="text-sm font-medium uppercase tracking-wide text-avni">Holiday Tribe</p>
+      <p className="text-sm font-medium uppercase tracking-wide text-avni-ink">Holiday Tribe</p>
       <h1 className="mt-1 text-2xl font-semibold text-primary">{v.item}</h1>
       <p className="mt-2 text-lg">
         Pay <strong>{formatINR(Math.max(0, edit.diffPaise ?? 0))}</strong>

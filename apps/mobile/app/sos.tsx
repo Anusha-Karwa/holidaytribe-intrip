@@ -279,7 +279,7 @@ export default function Sos() {
               </T>
             ) : null}
             {info.embassy.verify ? (
-              <T variant="caption" color={colors.warning}>
+              <T variant="caption" color={colors.warningInk}>
                 {t('sos.verifyNote')}
               </T>
             ) : null}

@@ -443,6 +443,7 @@ export async function listMessages(db: Db, tripId: string, since?: Date) {
       uiCards: messages.uiCards,
       ticketId: messages.ticketId,
       deliveredVia: messages.deliveredVia,
+      clientMessageId: messages.clientMessageId,
       createdAt: messages.createdAt,
     })
     .from(messages)

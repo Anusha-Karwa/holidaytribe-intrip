@@ -1,7 +1,8 @@
 'use client';
 import Link from 'next/link';
-import { Badge, Card } from '@/components/ui';
-import { fmtTime, usePoll } from '@/lib/opsClient';
+import { useState } from 'react';
+import { Badge, Button, Card } from '@/components/ui';
+import { fmtTime, opsFetch, usePoll } from '@/lib/opsClient';
 
 interface TripRow {
   id: string;
@@ -20,10 +21,38 @@ interface TripRow {
 }
 
 export function TripsList() {
-  const { data } = usePoll<{ trips: TripRow[] }>('/api/ops/trips', 10_000);
+  const { data, refresh } = usePoll<{ trips: TripRow[] }>('/api/ops/trips', 10_000);
+  const [resetMsg, setResetMsg] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const reset = async () => {
+    if (!window.confirm('Reset all demo data? Tickets, edits, feedback and clocks go back to the seed.'))
+      return;
+    setBusy(true);
+    try {
+      await opsFetch('/api/ops/demo/reset', { method: 'POST', body: {} });
+      setResetMsg('Demo data reset. Travellers: pull to refresh or log in again.');
+      void refresh();
+    } catch (e) {
+      setResetMsg(e instanceof Error ? e.message : 'Reset failed.');
+    } finally {
+      setBusy(false);
+    }
+  };
   return (
     <div>
-      <h1 className="mb-3 text-xl font-semibold">Trips</h1>
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <h1 className="text-xl font-semibold">Trips</h1>
+        <div className="flex items-center gap-3">
+          {resetMsg ? (
+            <span role="status" className="text-sm text-ink-muted">
+              {resetMsg}
+            </span>
+          ) : null}
+          <Button size="sm" variant="ghost" disabled={busy} onClick={() => void reset()}>
+            {busy ? 'Resetting…' : 'Reset demo data'}
+          </Button>
+        </div>
+      </div>
       <Card className="overflow-x-auto p-0">
         <table className="w-full text-sm">
           <thead className="border-b border-border text-left text-xs text-ink-muted">

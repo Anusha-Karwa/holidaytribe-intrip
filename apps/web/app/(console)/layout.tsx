@@ -20,7 +20,7 @@ export default async function ConsoleLayout({ children }: { children: React.Reac
       <header className="sticky top-0 z-20 border-b border-border bg-surface">
         <div className="mx-auto flex h-14 max-w-7xl items-center gap-6 px-4">
           <Link href="/queue" className="font-semibold text-primary">
-            Holiday Tribe <span className="text-avni">Ops</span>
+            Holiday Tribe <span className="text-avni-ink">Ops</span>
           </Link>
           <nav className="flex gap-1 text-sm">
             {NAV.map((n) => (

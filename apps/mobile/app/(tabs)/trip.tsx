@@ -1,3 +1,4 @@
+import { formatInTimeZone } from 'date-fns-tz';
 import { router } from 'expo-router';
 import { useEffect } from 'react';
 import { RefreshControl, View } from 'react-native';
@@ -19,6 +20,7 @@ import {
   FlightCard,
   GuardianStrip,
   Greeting,
+  HomeTitle,
   Readiness,
   TodayCard,
   WeatherLine,
@@ -100,9 +102,9 @@ export default function TripHome() {
     const flight = p.bookings.find((b) => b.type === 'flight' && new Date(b.startAt) > now);
     return (
       <Screen refreshControl={refresh}>
-        <View style={{ gap: 4, marginTop: online ? 0 : 40 }}>
+        <View style={{ gap: 4 }}>
           <Greeting name={first} now={now} tz={tz} />
-          <T variant="number" color={colors.avni} testID="countdown">
+          <T variant="number" color={colors.avniInk} testID="countdown">
             {t('home.countdown', { count: days, destination })}
           </T>
           <WeatherLine w={home.data?.weather ?? null} />
@@ -118,7 +120,7 @@ export default function TripHome() {
   if (phase === 'in_trip') {
     return (
       <Screen refreshControl={refresh}>
-        <View style={{ gap: 4, marginTop: online ? 0 : 40 }}>
+        <View style={{ gap: 4 }}>
           <Greeting name={first} now={now} tz={tz} />
           <Row style={{ flexWrap: 'wrap' }}>
             <T variant="label" color={colors.inkMuted}>
@@ -137,6 +139,7 @@ export default function TripHome() {
             key={b.id}
             booking={b}
             tz={tz}
+            dayDate={formatInTimeZone(now, tz, 'yyyy-MM-dd')}
             offline={!!meta.data}
             onPress={() => router.push(`/plan/${b.id}`)}
           />
@@ -151,9 +154,7 @@ export default function TripHome() {
   const activities = p.bookings.filter((b) => b.type === 'activity').length;
   return (
     <Screen refreshControl={refresh}>
-      <T variant="title" style={{ marginTop: online ? 0 : 40 }}>
-        {t('home.welcomeHome', { name: first })}
-      </T>
+      <HomeTitle>{t('home.welcomeHome', { name: first })}</HomeTitle>
       <T color={colors.inkMuted}>
         {t('home.tripStats', {
           days: tripNights(p.trip) + 1,

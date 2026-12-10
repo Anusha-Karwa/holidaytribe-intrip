@@ -63,7 +63,7 @@ export function adapterModes(): AdapterModes {
   return {
     llm: !env().MOCK_LLM && env().GEMINI_API_KEY ? 'gemini' : 'mock',
     flights: 'mock', // AviationStack: Phase 7
-    weather: process.env.MOCK_WEATHER === 'true' ? 'mock' : 'open-meteo',
+    weather: ['true', 'rainy'].includes(process.env.MOCK_WEATHER ?? '') ? 'mock' : 'open-meteo',
     sms:
       !env().MOCK_SMS && env().TWILIO_ACCOUNT_SID && env().TWILIO_AUTH_TOKEN && env().TWILIO_FROM_NUMBER
         ? 'twilio'
@@ -95,7 +95,10 @@ export function adapters(): Adapters {
             })
           : mockLLM(),
       flights: mockFlights(getDb),
-      weather: modes.weather === 'open-meteo' ? openMeteoWeather(fallbackWeather) : fallbackWeather,
+      weather:
+        modes.weather === 'open-meteo'
+          ? openMeteoWeather(fallbackWeather)
+          : mockWeather(process.env.MOCK_WEATHER === 'rainy' ? 'rainy' : 'clear'),
       sms:
         modes.sms === 'twilio'
           ? twilioSms(getDb, {

@@ -197,7 +197,7 @@ export default function Story() {
             </View>
           ) : null}
           {endCard ? (
-            <T variant="label" color={colors.avni} testID="story-endcard">
+            <T variant="label" color={colors.avniInk} testID="story-endcard">
               {t('story.endCard')}
             </T>
           ) : null}
@@ -295,7 +295,7 @@ function EndCard({
       <T variant="title">{place}</T>
       <StatRow stats={stats} />
       <RouteMap route={route} />
-      <T variant="heading" color={colors.avni}>
+      <T variant="heading" color={colors.avniInk}>
         {t('story.endCard')}
       </T>
     </View>

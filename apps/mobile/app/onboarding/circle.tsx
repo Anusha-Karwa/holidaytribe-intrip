@@ -58,7 +58,7 @@ export default function Circle() {
           disabled={!name || phone.length < 8 || busy}
         />
         {done.map((n) => (
-          <T key={n} variant="label" color={colors.success}>
+          <T key={n} variant="label" color={colors.successInk}>
             {t('onboarding.invited', { name: n })}
           </T>
         ))}

@@ -133,3 +133,11 @@ describe('mock adapters', () => {
     expect(a).toEqual(b);
   });
 });
+
+describe('mock weather', () => {
+  it('rainy mode is a fixed wet-season day', async () => {
+    const w = await mockWeather('rainy').getDaily(-8.5, 115.26, '2026-12-26');
+    expect(w).toMatchObject({ rainProbabilityMax: 80, source: 'mock' });
+    expect((await mockWeather().getDaily(0, 0, '2026-12-26')).rainProbabilityMax).toBe(20);
+  });
+});

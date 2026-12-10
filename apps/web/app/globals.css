@@ -10,6 +10,10 @@
   --color-primary-text: #ffffff;
   --color-avni: #e8735a;
   --color-avni-soft: #fce9e3;
+  /* Text-safe variants (WCAG AA ≥ 4.5:1 on white, cream and the soft tints). Fills keep the brand colours. */
+  --color-avni-ink: #aa4020;
+  --color-success-ink: #1e6b42;
+  --color-warning-ink: #8a5a00;
   --color-success: #2e8b57;
   --color-success-soft: #e5f4ea;
   --color-warning: #c98a0b;

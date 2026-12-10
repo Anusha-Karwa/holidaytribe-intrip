@@ -13,6 +13,8 @@ export default function TabsLayout() {
   const path = usePathname();
   return (
     <View style={{ flex: 1 }}>
+      {/* In the layout flow (not floating) so it never covers a screen's header; Avni shows its own offline note. */}
+      {path === '/avni' ? null : <OfflineBanner insetTop />}
       <Tabs
         screenOptions={{
           headerShown: false,
@@ -57,9 +59,6 @@ export default function TabsLayout() {
           }}
         />
       </Tabs>
-      <View style={{ position: 'absolute', top: 0, left: 0, right: 0 }} pointerEvents="box-none">
-        <OfflineBanner />
-      </View>
       {path === '/avni' ? null : <HelpFab />}
     </View>
   );

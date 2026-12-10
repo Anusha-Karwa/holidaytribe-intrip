@@ -49,18 +49,29 @@ export function mockFlights(getDb: GetDb): FlightAdapter {
   };
 }
 
-export function mockWeather(): WeatherAdapter {
+/** Fixed forecast. `rainy` = a wet-season day (80% rain), used for repeatable demos (`MOCK_WEATHER=rainy`). */
+export function mockWeather(kind: 'clear' | 'rainy' = 'clear'): WeatherAdapter {
   return {
     async getDaily(_lat, _lng, date): Promise<DailyWeather> {
-      return {
-        date,
-        tempMaxC: 31,
-        tempMinC: 24,
-        rainProbabilityMax: 20,
-        weatherCode: 2,
-        summary: 'Partly cloudy',
-        source: 'mock',
-      };
+      return kind === 'rainy'
+        ? {
+            date,
+            tempMaxC: 30,
+            tempMinC: 23,
+            rainProbabilityMax: 80,
+            weatherCode: 61,
+            summary: 'Afternoon showers',
+            source: 'mock',
+          }
+        : {
+            date,
+            tempMaxC: 31,
+            tempMinC: 24,
+            rainProbabilityMax: 20,
+            weatherCode: 2,
+            summary: 'Partly cloudy',
+            source: 'mock',
+          };
     },
   };
 }

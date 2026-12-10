@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { clearAnalyticsSeed, seedAnalytics } from '@ht/db/seed';
 import { GET as kpis } from '@/app/api/ops/kpis/route';
+import { POST as demoReset } from '@/app/api/ops/demo/reset/route';
 import { GET as opsTrips } from '@/app/api/ops/trips/route';
 import { getDbHandle } from '@/lib/db';
 import { loginAs, req } from './helpers';
@@ -53,5 +54,19 @@ describe('/api/ops/kpis', () => {
     expect(codes.some((c) => c.startsWith('HT-DEMO-'))).toBe(false);
     await clearAnalyticsSeed(await getDbHandle());
     expect((await (await get('')).json()).demoData).toBe(false);
+  });
+});
+
+describe('/api/ops/demo/reset', () => {
+  it('is ops-only and re-seeds demo + analytics data', async () => {
+    expect((await demoReset(req('/api/ops/demo/reset', { token: priya, body: {} }), undefined)).status).toBe(
+      403,
+    );
+    const res = await demoReset(req('/api/ops/demo/reset', { token: ops, body: {} }), undefined);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ ok: true, analyticsTrips: 120 });
+    expect((await (await get('')).json()).demoData).toBe(true);
+    // Fixed persona ids: existing tokens still work after a reset.
+    expect((await get('')).status).toBe(200);
   });
 });

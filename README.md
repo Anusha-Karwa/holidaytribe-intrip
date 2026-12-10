@@ -4,7 +4,16 @@
 
 Monorepo for Holiday Tribe's post-payment companion: an Expo mobile app, a Next.js web app (API + Ops Console),
 Postgres (Neon, or PGlite locally) with pgvector, and the Avni AI assistant (Google Gemini, mocked by default).
-The full specification is in [`BUILD_SPEC.md`](./BUILD_SPEC.md); build status is in [`PROGRESS.md`](./PROGRESS.md).
+The full specification is in [`BUILD_SPEC.md`](./BUILD_SPEC.md); build status and known limitations are in
+[`PROGRESS.md`](./PROGRESS.md). The 6-minute demo is in [`DEMO.md`](./DEMO.md) and deployment in [`DEPLOY.md`](./DEPLOY.md).
+
+| Trip Home (in trip)                               | Avni Guardian                                        | Price Card                                         | Offline answers                                        | Trip Story                                         |
+| ------------------------------------------------- | ---------------------------------------------------- | -------------------------------------------------- | ------------------------------------------------------ | -------------------------------------------------- |
+| ![In-trip home](docs/screenshots/app-in-trip.png) | ![Guardian alert](docs/screenshots/app-guardian.png) | ![Price card](docs/screenshots/app-price-card.png) | ![Avni offline](docs/screenshots/app-avni-offline.png) | ![Trip Story](docs/screenshots/app-trip-story.png) |
+
+| Ops: SEV1 ticket with 60 s countdown                 | Ops: supplier reviews                        | Ops: KPIs                              |
+| ---------------------------------------------------- | -------------------------------------------- | -------------------------------------- |
+| ![SEV1 ticket](docs/screenshots/ops-sev1-ticket.png) | ![Reviews](docs/screenshots/ops-reviews.png) | ![KPIs](docs/screenshots/ops-kpis.png) |
 
 ## Quick start (no keys needed)
 
@@ -19,17 +28,29 @@ pnpm dev              # web/API on http://localhost:3000
 
 Check it: `curl localhost:3000/api/health` → `{"ok":true,"db":{"ok":true,"driver":"pglite"},…}`.
 
-> PGlite is a single-process database. Stop `pnpm dev` before running `pnpm db:seed` or `pnpm db:reset`.
+> PGlite is a single-process database. Stop `pnpm dev` before running `pnpm db:seed` or `pnpm db:reset`
+> (or use **Trips → Reset demo data** in the Ops Console while it runs).
 > If the PGlite DB is empty, the web app migrates and seeds it automatically on first request.
+
+### The app
+
+```bash
+cp apps/mobile/.env.example apps/mobile/.env   # set EXPO_PUBLIC_API_URL=http://<your-LAN-IP>:3000
+pnpm --filter @ht/mobile start                  # scan the QR code with Expo Go
+```
+
+Or in a browser: `pnpm --filter @ht/mobile export:web && npx serve apps/mobile/dist -l 8081`. Sign in with
+**Continue as Priya (Bali family)**. The ⚙ next to the greeting opens Settings and the Demo panel (jump the clock,
+force offline). The Ops Console is at <http://localhost:3000/login>.
 
 ## Workspace
 
-| Path              | What                                                                                         |
-| ----------------- | -------------------------------------------------------------------------------------------- |
-| `apps/web`        | Next.js App Router: REST/streaming API, Ops Console (Phase 5+), `/r/[code]` referral landing |
-| `apps/mobile`     | Expo app (Phase 2+)                                                                          |
-| `packages/shared` | Pure, tested business logic shared by app, API and console (phase, money, time, …)           |
-| `packages/db`     | Drizzle schema, migrations, seed, Neon/PGlite client factory, pgvector `match_kb`            |
+| Path              | What                                                                                      |
+| ----------------- | ----------------------------------------------------------------------------------------- |
+| `apps/web`        | Next.js App Router: REST/streaming API, Ops Console, `/r/[code]` referral landing, crons  |
+| `apps/mobile`     | Expo app (expo-router, offline-first SQLite pack, EN/HI)                                  |
+| `packages/shared` | Pure, tested rules: phase, triage, editRules, guardianRules, scoring, nudgeRules, kpis, … |
+| `packages/db`     | Drizzle schema, migrations, seed, Neon/PGlite client factory, pgvector `match_kb`         |
 
 ## Scripts
 
@@ -42,6 +63,8 @@ Check it: `curl localhost:3000/api/health` → `{"ok":true,"db":{"ok":true,"driv
 | `pnpm db:seed`                               | Migrate + idempotent demo seed (dates relative to today)                       |
 | `pnpm db:reset`                              | Delete the local PGlite DB                                                     |
 | `pnpm setup:env`                             | Create `.env` files from the examples (never overwrites)                       |
+| `pnpm db:seed:analytics`                     | Add 120 demo trips (`HT-DEMO-…`) so `/kpis` has data                           |
+| `pnpm demo:e2e`                              | Click through the whole DEMO.md script in headless Chromium (see DEMO.md)      |
 
 ## Demo accounts (DEMO_MODE only)
 
@@ -67,13 +90,13 @@ Demo passwords and OTP are for local/demo data only. Never reuse them on a real 
 Every service sits behind an adapter in `apps/web/lib/adapters/` with a mock that is used when its `MOCK_*` flag
 is on or its key is missing. `GET /api/health` shows which implementation each adapter is using.
 
-| Service          | Default                                                       | Real adapter                 |
-| ---------------- | ------------------------------------------------------------- | ---------------------------- |
-| Weather          | **Open-Meteo (real, no key)**; mock fallback when unavailable | ✓                            |
-| LLM / embeddings | mock (deterministic)                                          | Gemini — Phase 4             |
-| SMS              | mock (`sms_log`)                                              | Twilio — Phase 5             |
-| Payments         | mock sheet                                                    | Razorpay test mode — Phase 6 |
-| Flights          | mock (`mock_flight_status`)                                   | AviationStack — Phase 7      |
-| Push             | mock (`notifications_log`)                                    | Expo push — Phase 8          |
-| Storage          | mock (`file_blobs` + signed `/api/files/:id` URLs)            | Vercel Blob — Phase 10       |
-| Suppliers        | mock (`supplier_price_rules`)                                 | — (out of scope)             |
+| Service          | Default                                                                         | Real adapter                                                   |
+| ---------------- | ------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| Weather          | **Open-Meteo (real, no key)**; `MOCK_WEATHER=true`/`rainy` for a fixed forecast | ✓                                                              |
+| LLM / embeddings | mock (deterministic, plan-based)                                                | Gemini (`GEMINI_API_KEY`, `MOCK_LLM=false`) — not yet run live |
+| SMS              | mock (`sms_log`)                                                                | Twilio (`MOCK_SMS=false`) — not run live                       |
+| Payments         | mock sheet                                                                      | Razorpay test mode (`MOCK_PAYMENTS=false`) — not run live      |
+| Flights          | mock (`mock_flight_status`)                                                     | not built (AviationStack quota too small)                      |
+| Push             | mock (`notifications_log` + local notifications)                                | Expo push (`MOCK_PUSH=false`, needs EAS project id)            |
+| Storage          | Postgres `file_blobs` + signed, short-lived `/api/files/:id` URLs               | Vercel Blob not built                                          |
+| Suppliers        | mock (`supplier_price_rules`)                                                   | — (out of scope)                                               |

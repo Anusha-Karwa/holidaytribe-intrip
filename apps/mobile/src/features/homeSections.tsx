@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { Linking, Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { ChecklistRing } from '../components/ChecklistRing';
-import { Card, PrimaryButton, Row, SecondaryButton, StatusChip, T } from '../components/ui';
+import { Card, IconButton, PrimaryButton, Row, SecondaryButton, StatusChip, T } from '../components/ui';
 import { BOOKING_ICON } from '../components/TimelineItem';
 import { fmtDay, fmtIST, fmtTime } from '../lib/format';
 import type { Booking, TripPack } from '../offline/types';
@@ -12,11 +12,29 @@ import { colors, spacing } from '../theme/tokens';
 import { computeReadiness, type ReadinessKey } from '@ht/shared';
 import type { HomeData } from './trip';
 
+/** Page title with the Settings button (language, offline pack, location, demo panel) on the right. */
+export function HomeTitle({ children }: { children: string }) {
+  const { t } = useTranslation();
+  return (
+    <Row style={{ alignItems: 'center', justifyContent: 'space-between' }}>
+      <T variant="title" style={{ flex: 1 }}>
+        {children}
+      </T>
+      <IconButton
+        testID="open-settings"
+        icon="settings-outline"
+        label={t('settings.title')}
+        onPress={() => router.push('/settings')}
+      />
+    </Row>
+  );
+}
+
 export function Greeting({ name, now, tz }: { name: string; now: Date; tz: string }) {
   const { t } = useTranslation();
   const h = Number(fmtTime(now, tz).slice(0, 2));
   const key = h < 12 ? 'home.greetingMorning' : h < 17 ? 'home.greetingAfternoon' : 'home.greetingEvening';
-  return <T variant="title">{t(key, { name })}</T>;
+  return <HomeTitle>{t(key, { name })}</HomeTitle>;
 }
 
 export function WeatherLine({ w }: { w: HomeData['weather'] }) {

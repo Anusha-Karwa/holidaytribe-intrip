@@ -47,6 +47,7 @@ interface ServerMsg {
   sender: ChatMsg['sender'];
   body: string;
   uiCards: UiCard[] | null;
+  clientMessageId?: string | null;
   createdAt: string;
 }
 
@@ -82,7 +83,13 @@ export default function Avni() {
   });
 
   // Server history + anything local that the server doesn't have yet (streaming, offline answers).
-  const serverIds = new Set((history.data?.messages ?? []).map((m) => m.id));
+  // Once the server has a turn's traveller message (matched on clientMessageId) its local copies are dropped,
+  // so the thread stays in server order (e.g. an ops reply that arrived later shows below it, not above).
+  const serverMsgs = history.data?.messages ?? [];
+  const serverIds = new Set(serverMsgs.map((m) => m.id));
+  const synced = new Set(serverMsgs.flatMap((m) => (m.clientMessageId ? [m.clientMessageId] : [])));
+  const isSynced = (m: ChatMsg) =>
+    serverIds.has(m.id) || synced.has(m.id) || (!busy && m.id.startsWith('r-') && synced.has(m.id.slice(2)));
   const msgs: ChatMsg[] = [
     ...(history.data?.messages ?? []).map((m) => ({
       id: m.id,
@@ -91,7 +98,7 @@ export default function Avni() {
       cards: m.uiCards ?? undefined,
       createdAt: m.createdAt,
     })),
-    ...local.filter((m) => !serverIds.has(m.id)),
+    ...local.filter((m) => !isSynced(m)),
   ];
 
   const update = (id: string, patch: Partial<ChatMsg> | ((m: ChatMsg) => Partial<ChatMsg>)) =>

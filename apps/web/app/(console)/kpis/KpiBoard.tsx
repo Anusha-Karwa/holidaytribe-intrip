@@ -89,7 +89,7 @@ function Health({ label, value, ok, rule }: { label: string; value: string; ok?:
       <div className="text-xl font-semibold tabular-nums">{value}</div>
       {rule && ok === undefined ? <div className="text-xs text-ink-muted">Guardrail: {rule}</div> : null}
       {rule && ok !== undefined ? (
-        <div className={cn('flex items-center gap-1 text-xs', ok ? 'text-success' : 'text-danger')}>
+        <div className={cn('flex items-center gap-1 text-xs', ok ? 'text-success-ink' : 'text-danger')}>
           {ok ? <CheckCircle2 size={14} aria-hidden /> : <AlertTriangle size={14} aria-hidden />}
           {ok ? 'Within guardrail' : 'Over guardrail'} · {rule}
         </div>

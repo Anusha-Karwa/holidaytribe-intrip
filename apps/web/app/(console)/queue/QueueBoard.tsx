@@ -42,7 +42,7 @@ export function SlaTimer({ row, now, offset }: { row: QueueRow; now: number; off
   if (row.firstHumanReplyAt) {
     const took = new Date(row.firstHumanReplyAt).getTime() - new Date(row.createdAt).getTime();
     return (
-      <span className={cn('text-success', row.slaBreached && 'text-warning')}>
+      <span className={cn('text-success-ink', row.slaBreached && 'text-warning-ink')}>
         replied in {fmtDuration(took)}
       </span>
     );
@@ -53,7 +53,7 @@ export function SlaTimer({ row, now, offset }: { row: QueueRow; now: number; off
     <span
       className={cn(
         'font-mono font-semibold tabular-nums',
-        left < 0 ? 'text-danger' : left < 20_000 ? 'text-warning' : 'text-ink',
+        left < 0 ? 'text-danger' : left < 20_000 ? 'text-warning-ink' : 'text-ink',
       )}
     >
       {left < 0 ? `breached ${fmtDuration(-left)}` : fmtDuration(left)}

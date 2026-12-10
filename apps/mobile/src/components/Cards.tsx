@@ -29,7 +29,7 @@ export function SuggestionCard({
     <Card>
       <Row>
         <Ionicons name="sparkles" size={18} color={colors.avni} />
-        <T variant="caption" color={colors.avni} style={{ fontWeight: '700' }}>
+        <T variant="caption" color={colors.avniInk} style={{ fontWeight: '700' }}>
           {s.reason ?? 'Avni'}
         </T>
       </Row>
@@ -38,7 +38,7 @@ export function SuggestionCard({
       <Row style={{ justifyContent: 'space-between' }}>
         <T variant="bodyBold">{t('suggest.perPerson', { price: inr(s.pricePaisePerPerson) })}</T>
         {s.slotsLeft != null && s.slotsLeft <= 3 ? (
-          <T variant="caption" color={colors.warning}>
+          <T variant="caption" color={colors.warningInk}>
             {t('suggest.onlyLeft', { n: s.slotsLeft })}
           </T>
         ) : null}
@@ -78,7 +78,7 @@ export function ReferralCard({
         icon="share-social"
       />
       {onDismiss ? (
-        <SecondaryButton title={t('suggest.notForMe')} onPress={onDismiss} color={colors.avni} />
+        <SecondaryButton title={t('suggest.notForMe')} onPress={onDismiss} color={colors.avniInk} />
       ) : null}
     </Card>
   );
