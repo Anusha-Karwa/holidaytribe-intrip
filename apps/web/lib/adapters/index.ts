@@ -71,7 +71,7 @@ export function adapterModes(): AdapterModes {
     payments:
       !env().MOCK_PAYMENTS && env().RAZORPAY_KEY_ID && env().RAZORPAY_KEY_SECRET ? 'razorpay' : 'mock',
     suppliers: 'mock',
-    storage: 'mock', // Vercel Blob: Phase 10
+    storage: 'mock', // files live in Postgres (file_blobs); Vercel Blob adapter not built yet
     push: env().MOCK_PUSH ? 'mock' : 'expo',
   };
 }

@@ -28,7 +28,12 @@
           "locationWhenInUsePermission": "Holiday Tribe uses your location during your trip so our team can find you fast if you need help."
         }
       ],
-      ["expo-image-picker", { "photosPermission": "Upload passport photos so everything is in one place." }],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Pick photos for your documents and your Trip Story. Photos stay on your phone unless you share them."
+        }
+      ],
       "expo-notifications"
     ],
     "experiments": { "typedRoutes": false }

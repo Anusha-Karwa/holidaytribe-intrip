@@ -60,6 +60,10 @@ export function env(): Env {
   if (prod && (!parsed.JWT_SECRET || !parsed.CRON_SECRET)) {
     throw new Error('JWT_SECRET and CRON_SECRET must be set in production.');
   }
+  // Serverless file systems are read-only and per-instance: PGlite would lose data. Use Neon there.
+  if (process.env.VERCEL && !parsed.DATABASE_URL) {
+    throw new Error('DATABASE_URL (Neon) must be set on Vercel; PGlite only works for local development.');
+  }
   if (!parsed.JWT_SECRET)
     console.warn(
       '[env] JWT_SECRET not set: using a random dev secret (sessions reset on restart). Run `pnpm setup:env`.',
