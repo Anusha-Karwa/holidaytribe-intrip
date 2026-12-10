@@ -19,7 +19,8 @@
     "bundle-migrations": "tsx scripts/bundle-migrations.ts",
     "migrate": "tsx scripts/migrate.ts",
     "seed": "tsx scripts/seed.ts",
-    "reset": "tsx scripts/reset.ts"
+    "reset": "tsx scripts/reset.ts",
+    "seed:analytics": "tsx scripts/seed-analytics.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.3",

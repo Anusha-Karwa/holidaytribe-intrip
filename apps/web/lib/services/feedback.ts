@@ -322,7 +322,12 @@ export async function runFeedbackScheduler(db: Db) {
   const live = await db
     .select()
     .from(trips)
-    .where(inArray(trips.status, ['booked', 'in_progress', 'completed']));
+    .where(
+      and(
+        inArray(trips.status, ['booked', 'in_progress', 'completed']),
+        sql`${trips.code} not like 'HT-DEMO-%'`, // KPI demo data never gets asks
+      ),
+    );
   let asked = 0;
   for (const t of live) asked += (await runFeedbackSchedulerForTrip(db, t)).length;
   return { trips: live.length, asked };
@@ -386,6 +391,7 @@ export async function listFeedback(
     .leftJoin(bookings, eq(bookings.id, feedback.bookingId))
     .where(
       and(
+        opts.tripId || opts.supplierItemId ? undefined : sql`${trips.code} not like 'HT-DEMO-%'`, // KPI demo data
         opts.tripId ? eq(feedback.tripId, opts.tripId) : undefined,
         opts.supplierItemId ? eq(feedback.supplierItemId, opts.supplierItemId) : undefined,
       ),

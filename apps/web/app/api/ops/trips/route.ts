@@ -3,6 +3,7 @@ import { profiles, tickets, trips } from '@ht/db';
 import { requireAuth } from '@/lib/auth/session';
 import { getDb } from '@/lib/db';
 import { json, route } from '@/lib/http';
+import { DEMO_TRIP_PREFIX } from '@/lib/services/kpis';
 import { tripNow, tripTiming } from '@/lib/services/trips';
 
 export const GET = route(async (req) => {
@@ -16,6 +17,8 @@ export const GET = route(async (req) => {
     })
     .from(trips)
     .leftJoin(profiles, eq(profiles.id, trips.leadTravellerId))
+    // KPI demo data (`pnpm db:seed:analytics`) stays out of the working list.
+    .where(sql`${trips.code} not like ${`${DEMO_TRIP_PREFIX}%`}`)
     .orderBy(asc(trips.startDate));
   return json({
     trips: await Promise.all(

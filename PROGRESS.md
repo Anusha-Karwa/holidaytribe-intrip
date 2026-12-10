@@ -12,7 +12,7 @@
 - [x] Phase 6: Booking edits (APIs: options per booking, evaluate, quote, requote, pay, confirm, cancel, GET; supplier apply with booking/timeline/pack/push/chat updates; failure → auto-refund + apology + SEV3 ticket; ops quotes for agent-led requests; Razorpay test adapter + hosted `/pay/[editId]` checkout; mobile "Change this" screen, Price Card with re-quote warning, mock payment sheet, pending/confirmed/failed states; Ops `/edits` page). Checked in Chromium on the Expo web build: extra night → Price Card → test payment → confirmed; change hotel → expert quote from the console → Price Card
 - [x] Phase 7: Avni Guardian (`@ht/shared/guardianRules` with 19 tests: arrival/departure delay re-timing, cancellation → SEV2, driver late → SEV1 at night at airports with plan B, rain ≥ 70% swap offer, watch windows, SMS when unseen 10 min, source disagreement, "took a taxi" → refund check; Guardian runner + `/api/cron/guardian`; dedupe per status; auto re-time never compounds; push + chat + SMS + timeline; ops simulator on the trip page; rain swap goes through the normal Price Card (swapped activity credited). Checked in Chromium: simulator delay → traveller alert → timeline "by Avni Guardian")
 - [x] Phase 8: Feedback, scoring, referrals, suggestions, notifications (`@ht/shared/scoring` with the 4.42 / 4.58 example, recency 0.5, verified-only, red flag and remove-from-defaults; `@ht/shared/nudgeRules` with referral eligibility (24 h after SEV1/SEV2, ≤ 2 rating, open ticket, one per phase), add-on scoring (+3/+2/+2/+1/−5/−3, ≥ 4, one a day, not 22–08), next-trip table, feedback ask schedule (one a day, skip during open tickets) and push quiet hours 22–07 (Guardian SEV1/SEV2 and ticket replies exempt); feedback flow with mock/Gemini tagging, low rating → "fix it now" SEV3 ticket; supplier rescoring on every review + `/api/cron/scoring`; `/api/cron/feedback-scheduler`; Ops `/reviews` with review-card preview + "travellers like you" + referrals (Mark booked → ₹1,500 credit + push); Travel Circle screen; `/r/[code]` landing; Trip Home feedback ask + one nudge card; Expo push adapter (`MOCK_PUSH=false`). Checked in Chromium: ops "Run feedback asks" → app prompt → 2★ + tags + Hinglish comment → fix-it ticket → `/reviews`; landing sign-up → Mark booked → app shows ₹1,500 credit)
-- [ ] Phase 9: Trip Story + analytics + KPI dashboard
+- [x] Phase 9: Trip Story + analytics + KPI dashboard (`@ht/shared/kpis` (9 tests): North Star = completed trips rated ≥ 4 with no SEV1/SEV2 SLA breach, human contacts per trip, SEV1 median first reply, attach revenue, repeat/referral share, health metrics with the 70% dismiss guardrail, LLM ₹ per trip from token logs (`LLM_COST_INR_PER_1K_INPUT/_OUTPUT`); `pnpm db:seed:analytics` (120 `HT-DEMO-` trips, removable, hidden from working lists and the feedback scheduler); Ops `/kpis` with range/destination filters, "Demo data" badge, 4 Recharts charts each with a table view; Trip Story: up to 12 photos (stay on device), auto stats (days, cities, experiences, haversine km), SVG route map, full-screen preview with slow zoom + per-day captions + removable end card, share card via view-shot + share sheet with the referral link, `story_shared` event. Checked in Chromium: `/kpis` with tooltips; Expo web story: pick 3 photos → preview → end card → share copies text + link)
 - [ ] Phase 10: Deploy
 - [ ] Phase 11: Polish and demo
 
@@ -38,6 +38,7 @@ Gates: `pnpm typecheck && pnpm lint && pnpm test`.
 | 6     | 144    | 11  | 107 | 19     |
 | 7     | 163    | 11  | 114 | 19     |
 | 8     | 203    | 11  | 125 | 20     |
+| 9     | 212    | 12  | 129 | 26     |
 
 ## Known issues / environment notes
 
@@ -66,4 +67,6 @@ Gates: `pnpm typecheck && pnpm lint && pnpm test`.
 - Expo remote push needs an EAS projectId in `app.json` (`extra.eas.projectId`); without it the app uses local notifications and the inbox.
 - Numeric score columns use `double precision` instead of `numeric` (Drizzle returns numeric as strings).
 - Mock flight status rows are keyed by the trip-local date of departure.
+- KPI dashboard shows seeded demo data whenever `HT-DEMO-` trips exist (badge on the page); remove with `clearAnalyticsSeed` / re-run `pnpm db:reset && pnpm db:seed`. After seeding from the CLI, restart `pnpm dev` (PGlite file is single-process).
+- Trip Story share: Android uses expo-sharing (image; the referral text goes in the dialog title), iOS uses the share sheet (image + text), web copies the text + link when `navigator.share` is missing. The card image can't be captured on web.
 - Indian consulate (Bali) contact is flagged `verifyBeforeLaunch`; restaurants and hospitals are flagged sample listings.

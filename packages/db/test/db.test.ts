@@ -108,3 +108,21 @@ describe('embedded migrations', () => {
     for (const m of MIGRATIONS) expect(m.sql).toBe(readFileSync(join(dir, m.name), 'utf8'));
   });
 });
+
+describe('analytics seed', () => {
+  it('creates ~120 labelled demo trips, is idempotent and leaves the demo trips alone', async () => {
+    const { seedAnalytics, clearAnalyticsSeed } = await import('../src/seed');
+    const a = await seedAnalytics(h, { now: NOW });
+    expect(a.trips).toBe(120);
+    expect(a.tickets).toBeGreaterThan(50);
+    const b = await seedAnalytics(h, { now: NOW });
+    expect(b).toEqual(a);
+    const all = await h.db.select({ code: trips.code }).from(trips);
+    expect(all.filter((t) => t.code.startsWith('HT-DEMO-'))).toHaveLength(120);
+    expect(all.map((t) => t.code)).toEqual(
+      expect.arrayContaining(['HT-BALI-2412', 'HT-THAI-2501', 'HT-DXB-2411']),
+    );
+    await clearAnalyticsSeed(h);
+    expect(await h.db.select({ code: trips.code }).from(trips)).toHaveLength(3);
+  });
+});

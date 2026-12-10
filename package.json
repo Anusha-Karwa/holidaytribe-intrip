@@ -16,7 +16,8 @@
     "db:migrate": "pnpm --filter @ht/db migrate",
     "db:seed": "pnpm --filter @ht/db seed",
     "db:reset": "pnpm --filter @ht/db reset",
-    "setup:env": "node scripts/setup-env.mjs"
+    "setup:env": "node scripts/setup-env.mjs",
+    "db:seed:analytics": "pnpm --filter @ht/db seed:analytics"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",

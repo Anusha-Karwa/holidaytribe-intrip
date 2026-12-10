@@ -84,6 +84,13 @@
 - Push goes through `adapters().push` which is wrapped by `withQuietHours`: pass `data.tripId` + `data.kind` (+ `severity` for Guardian) on every push.
 - Referrals: `lib/services/referrals.ts` (`ensureReferralCode`, `landingSignup`, `markReferralBooked` (idempotent, credits once)). Friends' phones are masked for the referrer.
 
+## Conventions (from Phase 9)
+
+- KPIs: pure maths in `@ht/shared/kpis` (`summarize`, `monthlySeries`, `byDestination`); facts are loaded in `lib/services/kpis.ts` (`tripFacts`). Add a KPI there + a test, then a tile in `app/(console)/kpis/KpiBoard.tsx`.
+- Analytics demo data: `seedAnalytics` / `clearAnalyticsSeed` (`HT-DEMO-` trip codes, `+9199000` phones). Working lists (ops trips, edits, feedback scheduler/list) must exclude `HT-DEMO-` trips.
+- Charts (Ops Console): Recharts, palette `#257de0`, `#f47230`, `#00b894` in that fixed order, one axis per chart, legend above the plot for ≥ 2 series, and a "Show table" under every chart.
+- Trip Story: pure helpers in `apps/mobile/src/features/story.ts` (stats, route map projection, day captions; bookings use 1-based `dayIndex`). Photos never leave the device.
+
 ## Decisions
 
 - (Phase 0) Gemini defaults: fast `gemini-3.5-flash-lite`, smart `gemini-3.8-flash`, embed `gemini-embedding-001` @ 768 dims — to be re-verified (function calling) in Phase 4.

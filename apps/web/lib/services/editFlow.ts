@@ -402,6 +402,7 @@ export async function listOpsEdits(db: Db) {
     .innerJoin(trips, eq(trips.id, edits.tripId))
     .leftJoin(bookings, eq(bookings.id, edits.bookingId))
     .leftJoin(profiles, eq(profiles.id, edits.requestedBy))
+    .where(sql`${trips.code} not like 'HT-DEMO-%'`) // KPI demo data
     .orderBy(desc(edits.createdAt))
     .limit(200);
 }

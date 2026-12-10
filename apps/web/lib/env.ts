@@ -41,6 +41,9 @@ const schema = z.object({
   MOCK_PUSH: bool(true),
   OPS_ALERT_WEBHOOK_URL: str,
   DEMO_MODE: bool(false),
+  /** KPI dashboard: LLM cost per trip = tokens × these prices (₹ per 1,000 tokens). */
+  LLM_COST_INR_PER_1K_INPUT: z.coerce.number().optional().default(0.03),
+  LLM_COST_INR_PER_1K_OUTPUT: z.coerce.number().optional().default(0.25),
   PUBLIC_WEB_URL: z.string().optional().default('http://localhost:3000'),
 });
 
