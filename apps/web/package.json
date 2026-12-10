@@ -8,7 +8,7 @@
     "build": "next build",
     "start": "next start -p 3000",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "lint": "eslint lib app test proxy.ts",
+    "lint": "eslint lib app components test proxy.ts",
     "test": "vitest run"
   },
   "dependencies": {
@@ -16,11 +16,16 @@
     "@ht/db": "workspace:*",
     "@ht/shared": "workspace:*",
     "bcryptjs": "^3.0.3",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
     "drizzle-orm": "^0.45.4",
     "jose": "^6.3.1",
+    "lucide-react": "^1.89.0",
     "next": "^16.5.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "server-only": "^0.0.1",
+    "tailwind-merge": "^3.7.3",
     "zod": "^4.6.7"
   },
   "devDependencies": {

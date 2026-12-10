@@ -8,7 +8,7 @@
 - [x] Phase 2: Mobile shell + Trip Home + Plan (auth, onboarding, 3 Trip Home phases, Plan/booking detail, driver card, documents, visa, destination kit, inbox, settings + demo panel; later-phase routes stubbed)
 - [x] Phase 3: Offline-first (SOS logged-out/offline + bundled fallback, Help sheet → ticket or SMS, ticket chat with outbox, offline Avni via FAQ + device triage, server de-dup by clientMessageId, pack reminders 7d/24h, Maestro flows). Triage (§10.2) built early here: 56 tests
 - [x] Phase 4: Avni chat (NDJSON streaming `/api/avni/chat`, 13 tools, spec prompt, SEV1 bypass, mock LLM with EN/Hinglish/Hindi intents, Gemini adapter (function calling + thought signatures, JSON mode, 768-d embeddings), KB search, token logging, 15 scripted conversations + agent-rule tests). editRules (§9, 43 tests) and the quote service were built here because Avni's edit tools need them. **Gemini not yet run live: needs GEMINI_API_KEY** (adapter verified against a faked HTTP stream)
-- [ ] Phase 5: Support, severity, handover, Ops Console v1
+- [x] Phase 5: Support, severity, handover, Ops Console v1 (ops APIs: queue/claim/reply/resolve/escalate/sms/credit; SLA sweep via `/api/cron/sla` + the console poll; inbound SMS webhook (Twilio signature check, form/JSON) + simulator; Twilio REST adapter; Ops Console: login, queue with SEV1 banner/flash/sound/60 s countdown, ticket view, SMS page, trips list + trip page with visa control and demo clock). Acceptance checked in Chromium: Avni SEV1 → queue in ~0.5–2.4 s, claim → reply shows in the app chat, simulated SMS → ticket
 - [ ] Phase 6: Booking edits
 - [ ] Phase 7: Avni Guardian
 - [ ] Phase 8: Feedback, scoring, referrals, suggestions, notifications
@@ -34,8 +34,12 @@ Gates: `pnpm typecheck && pnpm lint && pnpm test`.
 | 2     | 45     | 11  | 52  | 9      |
 | 3     | 101    | 11  | 58  | 18     |
 | 4     | 144    | 11  | 86  | 18     |
+| 5     | 144    | 11  | 98  | 18     |
 
 ## Known issues / environment notes
+
+- SLA re-paging runs every time the Ops Console polls the queue (every 2 s) and from `/api/cron/sla`. Vercel Hobby cron runs at most once a day, so in production either keep a console open or point a free external pinger (e.g. cron-job.org) at `/api/cron/sla` with `Authorization: Bearer $CRON_SECRET`.
+- `/api/sms/inbound` with mock SMS only accepts requests in DEMO_MODE or from ops; with Twilio it checks `X-Twilio-Signature` against `PUBLIC_WEB_URL/api/sms/inbound`.
 
 - Maestro flows (`apps/mobile/.maestro/`) need a device or simulator; they were not run here. The same paths were checked in headless Chromium against the Expo web build (force offline → Plan/Kit/Avni offline answers, logged-out SOS, Help → ticket chat).
 

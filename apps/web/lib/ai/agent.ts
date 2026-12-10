@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gte, inArray, isNull, like, ne, not, or } from 'drizzle-orm';
+import { and, desc, eq, gte, inArray, isNull, like, ne, not, or } from 'drizzle-orm';
 import { guardianEvents, messages, profiles, tickets, tripMembers, trips, type Db } from '@ht/db';
 import { isHumanRequest, triage, type ChatEvent, type ChatRequest, type UiCard } from '@ht/shared';
 import { adapters, type ChatMessage } from '../adapters';
@@ -415,8 +415,9 @@ export async function* runAvniTurn(db: Db, input: TurnInput): AsyncGenerator<Cha
 }
 
 /** Chat history for the app (Avni chat + team replies), oldest first. */
+/** The latest 200 chat messages (oldest first), optionally only those since `since`. */
 export async function listMessages(db: Db, tripId: string, since?: Date) {
-  return db
+  const rows = await db
     .select({
       id: messages.id,
       sender: messages.sender,
@@ -435,6 +436,7 @@ export async function listMessages(db: Db, tripId: string, since?: Date) {
         not(and(eq(messages.sender, 'system'), like(messages.body, 'Edit request:%'))!),
       ),
     )
-    .orderBy(asc(messages.createdAt))
+    .orderBy(desc(messages.createdAt))
     .limit(200);
+  return rows.reverse();
 }

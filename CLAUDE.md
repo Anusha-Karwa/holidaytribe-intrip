@@ -55,6 +55,14 @@
 - Gemini 3 function calling: model turns are replayed verbatim (`ChatMessage.raw`) to keep thought signatures.
 - Edits: `@ht/shared/editRules` (pure) + `lib/services/edits.ts` (`evaluate`, `quote`, `allowedEdits`). Agent-led requests open a SEV3 ticket with a system note.
 
+## Conventions (from Phase 5)
+
+- Ops logic lives in `lib/services/ops.ts` (`listQueue`, `claimTicket`, `replyTicket`, `resolveTicket`, `escalateTicket`, `smsTraveller`, `goodwillCredit` (ops ≤ ₹5,000, admin more), `sweepSla`). Inbound SMS: `lib/services/smsInbound.ts` (`handleInboundSms`; phone match on the last 10 digits).
+- Ops APIs: `requireAuth(req, ['ops','admin'])`. Cron: `requireCron(req)` (Bearer or `x-cron-secret`).
+- Ops Console pages live in `app/(console)/` (server layout guards with `requireOpsPage()`); client components poll with `usePoll` / `opsFetch` from `lib/opsClient.ts` (cookie auth). UI primitives: `components/ui.tsx` (shadcn-style, cva + tailwind-merge, theme tokens).
+- Claim → `human_active` + a system "X has joined" message with an `escalation_card` (agentName). Ops replies are `sender: 'ops'`; SMS tickets also go out by SMS.
+- Effects must use block bodies: `scrollIntoView` returns a Promise in new Chromium, which React treats as a cleanup.
+
 ## Decisions
 
 - (Phase 0) Gemini defaults: fast `gemini-3.5-flash-lite`, smart `gemini-3.8-flash`, embed `gemini-embedding-001` @ 768 dims — to be re-verified (function calling) in Phase 4.
@@ -63,4 +71,5 @@
 - (Phase 1) Neon driver: `drizzle-orm/neon-serverless` Pool (WebSocket; supports transactions). PGlite + `@electric-sql/pglite-pgvector`.
 - (Phase 1) Small custom migration runner (`__ht_migrations`) shared by both drivers.
 - (Phase 1) JWT HS256 via jose; access 1d, refresh 30d; ops also get an httpOnly cookie. Dev without JWT_SECRET uses a random per-process secret (prod requires it).
+- (Phase 5) shadcn/ui pattern without the CLI: primitives written by hand in `components/ui.tsx` (same cva/clsx/tailwind-merge approach), so Tailwind v4 tokens stay ours.
 - (Phase 1) Mock OTP `123456` whenever SMS is mocked; `demoHint` only returned in DEMO_MODE.

@@ -16,7 +16,7 @@ import { makeVoucherPdf } from './pdf';
 import type { BookingSeed, KitSeed, SupplierItemSeed } from './types';
 import { rupees, sid } from './util';
 
-export { sid } from './util';
+export { dayAt, sid } from './util';
 
 export const DEMO_PASSWORD = 'demo1234';
 export const DEMO_OTP = '123456';

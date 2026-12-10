@@ -18,6 +18,7 @@ import {
   mockWeather,
 } from './mock';
 import { geminiLLM } from './gemini';
+import { twilioSms } from './twilio';
 import { openMeteoWeather } from './openMeteo';
 import type {
   FlightAdapter,
@@ -60,7 +61,10 @@ export function adapterModes(): AdapterModes {
     llm: !env().MOCK_LLM && env().GEMINI_API_KEY ? 'gemini' : 'mock',
     flights: 'mock', // AviationStack: Phase 7
     weather: process.env.MOCK_WEATHER === 'true' ? 'mock' : 'open-meteo',
-    sms: 'mock', // Twilio: Phase 5
+    sms:
+      !env().MOCK_SMS && env().TWILIO_ACCOUNT_SID && env().TWILIO_AUTH_TOKEN && env().TWILIO_FROM_NUMBER
+        ? 'twilio'
+        : 'mock',
     payments: 'mock', // Razorpay test: Phase 6
     suppliers: 'mock',
     storage: 'mock', // Vercel Blob: Phase 10
@@ -88,7 +92,14 @@ export function adapters(): Adapters {
           : mockLLM(),
       flights: mockFlights(getDb),
       weather: modes.weather === 'open-meteo' ? openMeteoWeather(fallbackWeather) : fallbackWeather,
-      sms: mockSms(getDb),
+      sms:
+        modes.sms === 'twilio'
+          ? twilioSms(getDb, {
+              accountSid: env().TWILIO_ACCOUNT_SID!,
+              authToken: env().TWILIO_AUTH_TOKEN!,
+              from: env().TWILIO_FROM_NUMBER!,
+            })
+          : mockSms(getDb),
       payments: mockPayments(),
       suppliers: mockSuppliers(getDb),
       storage: mockStorage(getDb),

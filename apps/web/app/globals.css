@@ -23,3 +23,35 @@
   --radius-lg: 16px;
   --radius-xl: 24px;
 }
+
+/* Ops Console: SEV1 alarm */
+@keyframes ht-flash {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.75;
+  }
+}
+@keyframes ht-flash-border {
+  0%,
+  100% {
+    box-shadow: inset 4px 0 0 var(--color-danger);
+  }
+  50% {
+    box-shadow: inset 4px 0 0 transparent;
+  }
+}
+.ht-flash {
+  animation: ht-flash 1s ease-in-out infinite;
+}
+.ht-flash-border {
+  animation: ht-flash-border 0.8s steps(1) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ht-flash,
+  .ht-flash-border {
+    animation: none;
+  }
+}

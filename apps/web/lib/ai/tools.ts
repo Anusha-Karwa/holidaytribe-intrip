@@ -361,13 +361,11 @@ export async function executeTool(
             {
               type: 'list_card',
               title: `${pref === 'jain' ? 'Jain' : pref === 'veg' ? 'Vegetarian' : 'Food'} near ${city ?? 'you'} (sample listings)`,
-              items: restaurants
-                .slice(0, 4)
-                .map((r) => ({
-                  title: r.name,
-                  subtitle: `${r.area} · ${r.note}`,
-                  url: `https://maps.google.com/?q=${r.lat},${r.lng}`,
-                })),
+              items: restaurants.slice(0, 4).map((r) => ({
+                title: r.name,
+                subtitle: `${r.area} · ${r.note}`,
+                url: `https://maps.google.com/?q=${r.lat},${r.lng}`,
+              })),
             },
           ]
         : [];
