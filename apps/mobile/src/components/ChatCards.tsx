@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { Linking, Share, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { UiCard } from '@ht/shared';
+import { requestEdit } from '../features/requestEdit';
 import { inr } from '../lib/format';
 import { colors, spacing } from '../theme/tokens';
 import { PriceCard } from './PriceCard';
@@ -115,7 +116,10 @@ export function ChatCard({ card, onAction }: { card: UiCard; onAction?: (card: U
             onPress={() => {
               if (onAction) return onAction(card);
               const p = card.action.payload ?? {};
-              if (card.action.kind === 'open_url' && typeof p.path === 'string') router.push(p.path as never);
+              if (card.action.kind === 'request_edit' && typeof p.kind === 'string')
+                void requestEdit({ kind: p.kind, payload: p.payload as Record<string, unknown> | undefined });
+              else if (card.action.kind === 'open_url' && typeof p.path === 'string')
+                router.push(p.path as never);
               else if (card.action.kind === 'share_referral' && typeof p.url === 'string')
                 void Share.share({ message: t('circle.shareMessage', { destination: '', url: p.url }) });
             }}

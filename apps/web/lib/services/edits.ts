@@ -177,6 +177,7 @@ export async function priceFor(
   let label: string | undefined;
   let available = true;
   let pricePaisePerPerson: number | undefined;
+  let swapCreditPaise = 0;
   let item = EDIT_LABELS[kind];
   if (booking) {
     const [rule] = await db
@@ -201,17 +202,26 @@ export async function priceFor(
     if (!a) throw badRequest('Choose an activity to add.');
     pricePaisePerPerson = a.pricePaisePerPerson;
     item = `${a.title} · ${people} ${people === 1 ? 'person' : 'people'}`;
+    if (payload.swapFor) {
+      // Guardian rain swap: the outdoor activity is cancelled and its price credited (no change fee).
+      const swapped = await loadBooking(db, trip.id, String(payload.swapFor));
+      if (swapped) {
+        swapCreditPaise = swapped.pricePaise;
+        item = `${a.title} instead of ${swapped.title} · ${people} ${people === 1 ? 'person' : 'people'}`;
+      }
+    }
   }
   const details = (booking?.details ?? {}) as { nights?: number; nightlyRatePaise?: number };
   const nights = kind === 'room_upgrade' ? Number(details.nights ?? 1) : Number(payload.nights ?? 1);
-  const diffPaise = editPriceDiff(kind, {
-    rulePricePaise,
-    bookingPricePaise: booking?.pricePaise ?? 0,
-    nights,
-    people,
-    pricePaisePerPerson,
-    nightlyRatePaise: details.nightlyRatePaise ?? null,
-  });
+  const diffPaise =
+    editPriceDiff(kind, {
+      rulePricePaise,
+      bookingPricePaise: booking?.pricePaise ?? 0,
+      nights,
+      people,
+      pricePaisePerPerson,
+      nightlyRatePaise: details.nightlyRatePaise ?? null,
+    }) - swapCreditPaise;
   return { diffPaise, item, available, people, nights };
 }
 

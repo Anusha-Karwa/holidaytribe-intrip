@@ -11,3 +11,4 @@ export * from './faq';
 export * from './triage';
 export * from './chat';
 export * from './editRules';
+export * from './guardianRules';

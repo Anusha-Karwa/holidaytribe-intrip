@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { GuardianAlert, type GuardianEventView } from '../components/GuardianAlert';
 import { api } from '../lib/api';
+import { requestEdit } from './requestEdit';
 import { useApp } from '../stores/app';
 import { useAuth } from '../stores/auth';
 import { useHome } from './trip';
@@ -23,6 +24,17 @@ export function GuardianWatcher() {
     <GuardianAlert
       event={ev}
       onClose={() => seen.mutate(ev.id)}
+      onSwap={() => {
+        seen.mutate(ev.id);
+        void requestEdit({
+          kind: 'add_activity',
+          payload: {
+            addonId: ev.data?.swapAddonId,
+            swapFor: ev.data?.bookingId,
+            date: ev.data?.date,
+          },
+        });
+      }}
       onTalk={() => {
         seen.mutate(ev.id);
         router.push({

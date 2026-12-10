@@ -254,7 +254,71 @@ export function TripDetail({ id }: { id: string }) {
   );
 }
 
-/** Filled in Phase 7 (Avni Guardian). */
-function GuardianSlot(_props: { tripId: string; bookings: Detail['bookings']; onDone: (m: string) => void }) {
-  return <p className="text-sm text-ink-muted">Guardian simulator arrives with Avni Guardian.</p>;
+const SIM = [
+  { action: 'delay_arrival', label: 'Delay arrival flight by 130 min', body: { minutes: 130 } },
+  { action: 'cancel_return', label: 'Cancel return flight' },
+  { action: 'driver_not_checked_in', label: 'Driver not checked in' },
+  { action: 'rain_tomorrow', label: 'Rain tomorrow' },
+  { action: 'run', label: 'Run Guardian now' },
+  { action: 'reset', label: 'Reset' },
+] as const;
+
+/** Ops Guardian simulator (BUILD_SPEC §11). */
+function GuardianSlot({
+  tripId,
+  onDone,
+}: {
+  tripId: string;
+  bookings: Detail['bookings'];
+  onDone: (m: string) => void;
+}) {
+  const [busy, setBusy] = useState<string | null>(null);
+  const [last, setLast] = useState<{ kind: string; travellerMessage: string | null; actionStatus: string }[]>(
+    [],
+  );
+  return (
+    <div className="space-y-2">
+      <div className="flex flex-wrap gap-1">
+        {SIM.map((s) => (
+          <Button
+            key={s.action}
+            size="sm"
+            variant={s.action === 'reset' ? 'ghost' : s.action === 'run' ? 'primary' : 'secondary'}
+            disabled={!!busy}
+            onClick={async () => {
+              setBusy(s.action);
+              try {
+                const r = await opsFetch<{ events: typeof last }>(
+                  `/api/ops/trips/${tripId}/guardian-simulate`,
+                  {
+                    body: { action: s.action, ...('body' in s ? s.body : {}) },
+                  },
+                );
+                setLast(r.events);
+                onDone(
+                  s.action === 'reset'
+                    ? 'Guardian reset: pickups restored, events cleared.'
+                    : `${s.label}: ${r.events.length} Guardian event(s).`,
+                );
+              } catch (e) {
+                onDone((e as Error).message);
+              } finally {
+                setBusy(null);
+              }
+            }}
+          >
+            {s.label}
+          </Button>
+        ))}
+      </div>
+      {last.map((e, i) => (
+        <p key={i} className="rounded-md bg-bg p-2 text-xs">
+          <Badge tone={e.actionStatus === 'auto_done' ? 'success' : 'warning'}>
+            {e.kind.replace(/_/g, ' ')}
+          </Badge>{' '}
+          {e.travellerMessage}
+        </p>
+      ))}
+    </div>
+  );
 }

@@ -10,7 +10,7 @@
 - [x] Phase 4: Avni chat (NDJSON streaming `/api/avni/chat`, 13 tools, spec prompt, SEV1 bypass, mock LLM with EN/Hinglish/Hindi intents, Gemini adapter (function calling + thought signatures, JSON mode, 768-d embeddings), KB search, token logging, 15 scripted conversations + agent-rule tests). editRules (§9, 43 tests) and the quote service were built here because Avni's edit tools need them. **Gemini not yet run live: needs GEMINI_API_KEY** (adapter verified against a faked HTTP stream)
 - [x] Phase 5: Support, severity, handover, Ops Console v1 (ops APIs: queue/claim/reply/resolve/escalate/sms/credit; SLA sweep via `/api/cron/sla` + the console poll; inbound SMS webhook (Twilio signature check, form/JSON) + simulator; Twilio REST adapter; Ops Console: login, queue with SEV1 banner/flash/sound/60 s countdown, ticket view, SMS page, trips list + trip page with visa control and demo clock). Acceptance checked in Chromium: Avni SEV1 → queue in ~0.5–2.4 s, claim → reply shows in the app chat, simulated SMS → ticket
 - [x] Phase 6: Booking edits (APIs: options per booking, evaluate, quote, requote, pay, confirm, cancel, GET; supplier apply with booking/timeline/pack/push/chat updates; failure → auto-refund + apology + SEV3 ticket; ops quotes for agent-led requests; Razorpay test adapter + hosted `/pay/[editId]` checkout; mobile "Change this" screen, Price Card with re-quote warning, mock payment sheet, pending/confirmed/failed states; Ops `/edits` page). Checked in Chromium on the Expo web build: extra night → Price Card → test payment → confirmed; change hotel → expert quote from the console → Price Card
-- [ ] Phase 7: Avni Guardian
+- [x] Phase 7: Avni Guardian (`@ht/shared/guardianRules` with 19 tests: arrival/departure delay re-timing, cancellation → SEV2, driver late → SEV1 at night at airports with plan B, rain ≥ 70% swap offer, watch windows, SMS when unseen 10 min, source disagreement, "took a taxi" → refund check; Guardian runner + `/api/cron/guardian`; dedupe per status; auto re-time never compounds; push + chat + SMS + timeline; ops simulator on the trip page; rain swap goes through the normal Price Card (swapped activity credited). Checked in Chromium: simulator delay → traveller alert → timeline "by Avni Guardian")
 - [ ] Phase 8: Feedback, scoring, referrals, suggestions, notifications
 - [ ] Phase 9: Trip Story + analytics + KPI dashboard
 - [ ] Phase 10: Deploy
@@ -36,8 +36,12 @@ Gates: `pnpm typecheck && pnpm lint && pnpm test`.
 | 4     | 144    | 11  | 86  | 18     |
 | 5     | 144    | 11  | 98  | 18     |
 | 6     | 144    | 11  | 107 | 19     |
+| 7     | 163    | 11  | 114 | 19     |
 
 ## Known issues / environment notes
+
+- Guardian flight checks use the mock flight adapter (AviationStack adapter not built: free quota is tiny; `shouldCallRealFlightApi` limits calls to flights within 6 h if it is added). Rain uses real Open-Meteo unless the simulator sets an override.
+- Vercel Hobby cron is daily at most: run `/api/cron/guardian` every 5–15 min from an external free pinger, or use the ops simulator's "Run Guardian now" in demos.
 
 - Price holds (`quoteExpiresAt`) use real time, not the demo trip clock.
 - Razorpay: only the server side and the hosted checkout page were built; they need `RAZORPAY_KEY_ID/SECRET` (test mode) and `MOCK_PAYMENTS=false` and were not run against Razorpay here. Without keys the app uses the mock payment sheet.

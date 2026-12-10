@@ -422,7 +422,8 @@
       "driver_late": "आपका ड्राइवर देर से है",
       "rain_forecast": "कल बारिश की संभावना",
       "checkin_unconfirmed": "आपका होटल चेक-इन देख रहे हैं"
-    }
+    },
+    "swap": "{{title}} में बदलें"
   },
   "feedback": {
     "title": "{{title}} कैसा रहा?",

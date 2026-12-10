@@ -70,6 +70,12 @@
 - Payments: mock sheet posts `{ payment: { orderId, status: 'success'|'failed' } }`; Razorpay posts the checkout fields to `/api/edits/:id/pay-callback` (the signature is the auth).
 - Tests that apply edits override suppliers: `setAdapterOverrides({ suppliers: mockSuppliers(getDb, { applyDelayMs: 0 }) })`.
 
+## Conventions (from Phase 7)
+
+- Guardian: rules in `@ht/shared/guardianRules` (pure); runner in `lib/services/guardian.ts` (`runGuardianForTrip`, `runGuardian`, `simulate`, `resetGuardian`, `handleTravellerFixedIt`). Events dedupe on `data.key`; re-timed transfers keep `details.guardian.originalStartAt` (used for later re-times and reset).
+- Guardian tickets use channel `guardian` and a system first message. Every event also posts an Avni chat message and pushes to all members; SMS to the lead when unseen > 10 min in-trip.
+- Cards can ask for a change with `confirm_card` action `request_edit` (`payload: { kind, payload }`); the app calls `/api/edits/quote` and opens the Price Card (`src/features/requestEdit.ts`).
+
 ## Decisions
 
 - (Phase 0) Gemini defaults: fast `gemini-3.5-flash-lite`, smart `gemini-3.8-flash`, embed `gemini-embedding-001` @ 768 dims — to be re-verified (function calling) in Phase 4.

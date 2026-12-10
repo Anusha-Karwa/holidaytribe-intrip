@@ -212,7 +212,14 @@ async function applyToBooking(db: Db, trip: Trip, e: Edit, b: Booking | null): P
       .limit(1);
     const day = typeof p.date === 'string' ? p.date : addDaysToDateString(trip.startDate, 1);
     const time = typeof p.time === 'string' ? p.time : (a?.availableSlots.times[0] ?? '09:00');
-    const startAt = zonedToUtc(`${day}T${time}:00`, trip.timezone);
+    const swapped = p.swapFor ? await loadBooking(db, trip.id, String(p.swapFor)) : null;
+    const startAt = swapped ? swapped.startAt : zonedToUtc(`${day}T${time}:00`, trip.timezone);
+    if (swapped) {
+      await db
+        .update(bookings)
+        .set({ status: 'cancelled', details: { ...swapped.details, swappedByEdit: e.id }, updatedAt: now })
+        .where(eq(bookings.id, swapped.id));
+    }
     const dayIndex =
       Math.round((Date.parse(`${day}T00:00:00Z`) - Date.parse(`${trip.startDate}T00:00:00Z`)) / 86_400_000) +
       1;
@@ -225,11 +232,13 @@ async function applyToBooking(db: Db, trip: Trip, e: Edit, b: Booking | null): P
       endAt: new Date(startAt.getTime() + (a?.durationMinutes ?? 120) * 60_000),
       dayIndex,
       locationName: a?.destinationCity ?? null,
-      details: { addedVia: 'edit', editId: e.id, people: p.people },
-      pricePaise: e.diffPaise ?? 0,
+      details: { addedVia: 'edit', editId: e.id, people: p.people, swappedFor: swapped?.id ?? null },
+      pricePaise: (e.diffPaise ?? 0) + (swapped?.pricePaise ?? 0),
       inclusions: a?.pickupIncluded ? ['Hotel pickup'] : [],
     });
-    return `${a?.title ?? 'Your activity'} is booked for ${formatTripTime(startAt, trip.timezone)}.`;
+    return swapped
+      ? `Swapped: ${a?.title ?? 'your activity'} replaces ${swapped.title} at ${formatTripTime(startAt, trip.timezone)}.`
+      : `${a?.title ?? 'Your activity'} is booked for ${formatTripTime(startAt, trip.timezone)}.`;
   }
   if (!b) return 'Your change is confirmed.';
   const details = { ...(b.details ?? {}) } as Record<string, unknown>;

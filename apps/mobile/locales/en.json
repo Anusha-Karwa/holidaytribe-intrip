@@ -422,7 +422,8 @@
       "driver_late": "Your driver is running late",
       "rain_forecast": "Rain likely tomorrow",
       "checkin_unconfirmed": "Checking your hotel check-in"
-    }
+    },
+    "swap": "Swap to {{title}}"
   },
   "feedback": {
     "title": "How was {{title}}?",

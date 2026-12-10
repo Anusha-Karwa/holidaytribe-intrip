@@ -1,5 +1,14 @@
-import { and, asc, desc, eq, inArray, ne } from 'drizzle-orm';
-import { bookings, destinationKit, messages, profiles, tickets, trips, type Db } from '@ht/db';
+import { and, asc, desc, eq, gte, inArray, ne } from 'drizzle-orm';
+import {
+  bookings,
+  destinationKit,
+  guardianEvents,
+  messages,
+  profiles,
+  tickets,
+  trips,
+  type Db,
+} from '@ht/db';
 import { adapters } from '../adapters';
 import { env } from '../env';
 import {
@@ -32,10 +41,23 @@ export async function triageContext(
 ): Promise<TriageContext> {
   const now = await tripNow(db, trip.id);
   const rows = await db.select({ title: bookings.title }).from(bookings).where(eq(bookings.tripId, trip.id));
+  // An unresolved Guardian issue (driver late, cancellation, rain decision) in the last 6 h → at least SEV2.
+  const open = await db
+    .select({ id: guardianEvents.id })
+    .from(guardianEvents)
+    .where(
+      and(
+        eq(guardianEvents.tripId, trip.id),
+        inArray(guardianEvents.actionStatus, ['escalated']),
+        gte(guardianEvents.detectedAt, new Date(now.getTime() - 6 * 3600_000)),
+      ),
+    )
+    .limit(1);
   return {
     inTrip: tripTiming(trip, now).phase === 'in_trip',
     localHour: localHour(now, trip.timezone),
     bookedNames: rows.map((r) => r.title),
+    openGuardianEvent: open.length > 0,
     ...extra,
   };
 }

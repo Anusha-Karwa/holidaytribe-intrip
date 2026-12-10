@@ -3,6 +3,7 @@ import { guardianEvents, messages, profiles, tickets, tripMembers, trips, type D
 import { isHumanRequest, triage, type ChatEvent, type ChatRequest, type UiCard } from '@ht/shared';
 import { adapters, type ChatMessage } from '../adapters';
 import { track } from '../services/analytics';
+import { handleTravellerFixedIt } from '../services/guardian';
 import {
   addTravellerMessage,
   createTicket,
@@ -171,6 +172,23 @@ export async function* runAvniTurn(db: Db, input: TurnInput): AsyncGenerator<Cha
     });
     yield { type: 'start', messageId: r.message.id };
     yield { type: 'done', messageId: r.message.id, ticketId: active.id, severity: r.ticket.severity };
+    return;
+  }
+
+  // Guardian: "we took a taxi" after a driver alert → cancel pending actions, refund check (§11).
+  const fixed = await handleTravellerFixedIt(db, trip, c.profile.id, req.message);
+  if (fixed) {
+    await db.insert(messages).values({
+      tripId: trip.id,
+      sender: 'traveller',
+      senderProfileId: c.profile.id,
+      body: req.message,
+      clientMessageId: req.clientMessageId,
+    });
+    yield { type: 'start', messageId: req.clientMessageId };
+    yield* words(fixed);
+    const id = await saveAvni(db, trip.id, fixed, [], [{ name: 'guardian_traveller_fixed' }]);
+    yield { type: 'done', messageId: id };
     return;
   }
 

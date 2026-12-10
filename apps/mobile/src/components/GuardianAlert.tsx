@@ -25,10 +25,12 @@ export function GuardianAlert({
   event,
   onClose,
   onTalk,
+  onSwap,
 }: {
   event: GuardianEventView | null;
   onClose: () => void;
   onTalk: () => void;
+  onSwap?: () => void;
 }) {
   const { t } = useTranslation();
   if (!event) return null;
@@ -72,6 +74,13 @@ export function GuardianAlert({
           strong
         />
         <View style={{ flex: 1 }} />
+        {onSwap && event.kind === 'rain_forecast' && d.swapAddonId ? (
+          <PrimaryButton
+            testID="guardian-swap"
+            title={t('guardian.swap', { title: String(d.swapTitle ?? '') })}
+            onPress={onSwap}
+          />
+        ) : null}
         <PrimaryButton testID="guardian-ok" title={t('guardian.gotIt')} onPress={onClose} />
         <SecondaryButton title={t('common.talkToPerson')} onPress={onTalk} icon="chatbubbles" />
       </SafeAreaView>
