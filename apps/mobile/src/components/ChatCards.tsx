@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { Linking, View } from 'react-native';
+import { Linking, Share, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { UiCard } from '@ht/shared';
 import { inr } from '../lib/format';
@@ -109,7 +109,17 @@ export function ChatCard({ card, onAction }: { card: UiCard; onAction?: (card: U
         <Card tone="avni" style={{ gap: spacing.sm }}>
           <T variant="bodyBold">{card.title}</T>
           <T>{card.body}</T>
-          <SecondaryButton title={card.action.label} onPress={() => onAction?.(card)} />
+          <SecondaryButton
+            testID={`card-action-${card.action.kind}`}
+            title={card.action.label}
+            onPress={() => {
+              if (onAction) return onAction(card);
+              const p = card.action.payload ?? {};
+              if (card.action.kind === 'open_url' && typeof p.path === 'string') router.push(p.path as never);
+              else if (card.action.kind === 'share_referral' && typeof p.url === 'string')
+                void Share.share({ message: t('circle.shareMessage', { destination: '', url: p.url }) });
+            }}
+          />
         </Card>
       );
     default:

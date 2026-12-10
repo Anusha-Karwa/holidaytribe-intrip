@@ -47,6 +47,14 @@
 - Chat protocol: `@ht/shared/chat` (`ChatEvent` NDJSON, `UiCard`). Mobile streams with `expo/fetch` (`src/features/avniStream.ts`).
 - Pure mobile logic (sos.ts, offlineAnswer.ts) must not import `features/trip.ts` (it pulls expo-notifications into tests).
 
+## Conventions (from Phase 4)
+
+- AI lives in `apps/web/lib/ai/`: `prompts/avni.ts` (spec prompt verbatim), `context.ts`, `tools.ts` (13 declarations + `executeTool` + `escalate`), `agent.ts` (`runAvniTurn`), `mockLlm.ts`, `kb.ts`.
+- The mock LLM is plan-based: `planFor(text)` → tool calls → templated reply from tool results only. Add an intent there, plus a scripted test in `test/avni.test.ts`.
+- Query embeddings must match the stored chunks' `embedding_model` (`embedQuery`). After adding a Gemini key: `POST /api/ops/kb/reembed` (admin).
+- Gemini 3 function calling: model turns are replayed verbatim (`ChatMessage.raw`) to keep thought signatures.
+- Edits: `@ht/shared/editRules` (pure) + `lib/services/edits.ts` (`evaluate`, `quote`, `allowedEdits`). Agent-led requests open a SEV3 ticket with a system note.
+
 ## Decisions
 
 - (Phase 0) Gemini defaults: fast `gemini-3.5-flash-lite`, smart `gemini-3.8-flash`, embed `gemini-embedding-001` @ 768 dims — to be re-verified (function calling) in Phase 4.

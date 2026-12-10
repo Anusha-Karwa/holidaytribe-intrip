@@ -10,6 +10,8 @@ export interface ChatMessage {
   toolCallId?: string;
   toolArgs?: Record<string, unknown>;
   toolResult?: unknown;
+  /** Provider-native model turn (e.g. Gemini parts with thought signatures), replayed verbatim. */
+  raw?: unknown;
 }
 export interface ToolDeclaration {
   name: string;
@@ -25,7 +27,11 @@ export interface ChatRequest {
 export type ChatChunk =
   | { type: 'text'; delta: string }
   | { type: 'function_call'; id: string; name: string; args: Record<string, unknown> }
-  | { type: 'usage'; model: string; inputTokens: number; outputTokens: number };
+  | { type: 'usage'; model: string; inputTokens: number; outputTokens: number }
+  /** The full model turn in the provider's format, to replay on the next round. */
+  | { type: 'model_turn'; raw: unknown }
+  /** The provider blocked the response (safety). */
+  | { type: 'blocked'; reason: string };
 
 export interface LLMAdapter {
   readonly name: string;

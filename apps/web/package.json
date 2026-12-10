@@ -12,6 +12,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@google/genai": "^3.9.0",
     "@ht/db": "workspace:*",
     "@ht/shared": "workspace:*",
     "bcryptjs": "^3.0.3",

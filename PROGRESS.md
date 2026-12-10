@@ -7,7 +7,7 @@
 - [x] Phase 1: Foundations — monorepo, db (schema/migrations/pgvector/seed), shared (phase/money/time), adapters + mocks, auth, access control, health
 - [x] Phase 2: Mobile shell + Trip Home + Plan (auth, onboarding, 3 Trip Home phases, Plan/booking detail, driver card, documents, visa, destination kit, inbox, settings + demo panel; later-phase routes stubbed)
 - [x] Phase 3: Offline-first (SOS logged-out/offline + bundled fallback, Help sheet → ticket or SMS, ticket chat with outbox, offline Avni via FAQ + device triage, server de-dup by clientMessageId, pack reminders 7d/24h, Maestro flows). Triage (§10.2) built early here: 56 tests
-- [ ] Phase 4: Avni chat
+- [x] Phase 4: Avni chat (NDJSON streaming `/api/avni/chat`, 13 tools, spec prompt, SEV1 bypass, mock LLM with EN/Hinglish/Hindi intents, Gemini adapter (function calling + thought signatures, JSON mode, 768-d embeddings), KB search, token logging, 15 scripted conversations + agent-rule tests). editRules (§9, 43 tests) and the quote service were built here because Avni's edit tools need them. **Gemini not yet run live: needs GEMINI_API_KEY** (adapter verified against a faked HTTP stream)
 - [ ] Phase 5: Support, severity, handover, Ops Console v1
 - [ ] Phase 6: Booking edits
 - [ ] Phase 7: Avni Guardian
@@ -33,6 +33,7 @@ Gates: `pnpm typecheck && pnpm lint && pnpm test`.
 | 1     | 32     | 11  | 34  | —      |
 | 2     | 45     | 11  | 52  | 9      |
 | 3     | 101    | 11  | 58  | 18     |
+| 4     | 144    | 11  | 86  | 18     |
 
 ## Known issues / environment notes
 

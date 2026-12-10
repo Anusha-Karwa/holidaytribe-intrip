@@ -17,6 +17,7 @@ import {
   mockSuppliers,
   mockWeather,
 } from './mock';
+import { geminiLLM } from './gemini';
 import { openMeteoWeather } from './openMeteo';
 import type {
   FlightAdapter,
@@ -56,7 +57,7 @@ export interface AdapterModes {
 /** Which implementation each adapter uses right now (shown by /api/health). */
 export function adapterModes(): AdapterModes {
   return {
-    llm: 'mock', // Gemini adapter: Phase 4
+    llm: !env().MOCK_LLM && env().GEMINI_API_KEY ? 'gemini' : 'mock',
     flights: 'mock', // AviationStack: Phase 7
     weather: process.env.MOCK_WEATHER === 'true' ? 'mock' : 'open-meteo',
     sms: 'mock', // Twilio: Phase 5
@@ -76,7 +77,15 @@ export function adapters(): Adapters {
     const modes = adapterModes();
     const fallbackWeather = mockWeather();
     cached = {
-      llm: mockLLM(),
+      llm:
+        modes.llm === 'gemini'
+          ? geminiLLM({
+              apiKey: env().GEMINI_API_KEY!,
+              smartModel: env().GEMINI_MODEL_SMART,
+              fastModel: env().GEMINI_MODEL_FAST,
+              embedModel: env().GEMINI_EMBED_MODEL,
+            })
+          : mockLLM(),
       flights: mockFlights(getDb),
       weather: modes.weather === 'open-meteo' ? openMeteoWeather(fallbackWeather) : fallbackWeather,
       sms: mockSms(getDb),

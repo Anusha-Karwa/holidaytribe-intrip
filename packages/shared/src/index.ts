@@ -10,3 +10,4 @@ export * from './readiness';
 export * from './faq';
 export * from './triage';
 export * from './chat';
+export * from './editRules';

@@ -1,5 +1,7 @@
-import { and, asc, desc, eq, ne } from 'drizzle-orm';
-import { bookings, destinationKit, messages, tickets, trips, type Db } from '@ht/db';
+import { and, asc, desc, eq, inArray, ne } from 'drizzle-orm';
+import { bookings, destinationKit, messages, profiles, tickets, trips, type Db } from '@ht/db';
+import { adapters } from '../adapters';
+import { env } from '../env';
 import {
   localHour,
   maxSeverity,
@@ -71,6 +73,8 @@ export interface CreateTicketInput {
   aiSummary?: string | null;
   deliveredVia?: 'app' | 'sms';
   language?: 'en' | 'hi';
+  /** Who the first message is from: the traveller (default) or a system note (e.g. an edit request). */
+  firstSender?: 'traveller' | 'system';
 }
 
 /**
@@ -114,8 +118,8 @@ export async function createTicket(
   await db.insert(messages).values({
     tripId: input.trip.id,
     ticketId: ticket!.id,
-    sender: 'traveller',
-    senderProfileId: input.profileId,
+    sender: input.firstSender ?? 'traveller',
+    senderProfileId: input.firstSender === 'system' ? null : input.profileId,
     body: input.text,
     clientMessageId: input.clientMessageId ?? null,
     deliveredVia: input.deliveredVia ?? 'app',
@@ -129,6 +133,7 @@ export async function createTicket(
       deliveredVia: input.deliveredVia ?? 'app',
     });
   }
+  if (input.severity === 'SEV1') await pageOps(db, ticket!.id);
   await track(
     db,
     'ticket_created',
@@ -214,4 +219,45 @@ export async function listTripTickets(db: Db, tripId: string, openOnly = false) 
       openOnly ? and(eq(tickets.tripId, tripId), ne(tickets.status, 'resolved')) : eq(tickets.tripId, tripId),
     )
     .orderBy(desc(tickets.createdAt));
+}
+
+/**
+ * Page the team for a SEV1 (§10.5): push to every ops/admin (mock push → notifications_log, shown in the
+ * console) and the optional OPS_ALERT_WEBHOOK_URL. Never throws.
+ */
+export async function pageOps(db: Db, ticketId: string): Promise<void> {
+  try {
+    const [t] = await db
+      .select({
+        id: tickets.id,
+        severity: tickets.severity,
+        topic: tickets.topic,
+        code: trips.code,
+        summary: tickets.aiSummary,
+      })
+      .from(tickets)
+      .innerJoin(trips, eq(trips.id, tickets.tripId))
+      .where(eq(tickets.id, ticketId))
+      .limit(1);
+    if (!t) return;
+    const staff = await db
+      .select({ id: profiles.id })
+      .from(profiles)
+      .where(inArray(profiles.role, ['ops', 'admin']));
+    const title = `${t.severity} · ${t.code} · ${t.topic.replace(/_/g, ' ')}`;
+    const body = t.summary ?? 'A traveller needs help now.';
+    await Promise.all(staff.map((p) => adapters().push.send(p.id, title, body, { ticketId, kind: 'page' })));
+    const hook = env().OPS_ALERT_WEBHOOK_URL;
+    if (hook) {
+      void fetch(hook, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ text: `${title}: ${body}`, ticketId }),
+        signal: AbortSignal.timeout(5000),
+      }).catch(() => {});
+    }
+    await track(db, 'ops_paged', { severity: t.severity }, { tripId: null });
+  } catch (err) {
+    console.warn('[page] failed', (err as Error).message);
+  }
 }

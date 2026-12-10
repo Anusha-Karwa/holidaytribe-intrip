@@ -1,3 +1,4 @@
+export { mockLLM } from '../ai/mockLlm';
 /** Mock adapters: the default. Good enough to demo end to end with no keys. */
 import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 import { and, eq } from 'drizzle-orm';
@@ -10,14 +11,12 @@ import {
   supplierPriceRules,
   type Db,
 } from '@ht/db';
-import { hashEmbed } from '@ht/shared';
 import { env } from '../env';
 import type {
   DailyWeather,
   DriverStatus,
   EditRequest,
   FlightAdapter,
-  LLMAdapter,
   PaymentAdapter,
   PushAdapter,
   SmsAdapter,
@@ -27,22 +26,6 @@ import type {
 } from './types';
 
 type GetDb = () => Promise<Db>;
-
-/** Phase 1: embeddings only. Intent detection + templated tool-calling replies arrive in Phase 4. */
-export function mockLLM(): LLMAdapter {
-  return {
-    name: 'mock',
-    chatStream() {
-      throw new Error('Mock chat is implemented in Phase 4.');
-    },
-    async classify() {
-      throw new Error('Mock classify is implemented in Phase 4.');
-    },
-    async embed(texts) {
-      return texts.map((t) => hashEmbed(t));
-    },
-  };
-}
 
 export function mockFlights(getDb: GetDb): FlightAdapter {
   return {
