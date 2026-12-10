@@ -1,0 +1,25 @@
+@import 'tailwindcss';
+
+/* Design tokens mirrored from apps/mobile/src/theme/tokens.ts (BUILD_SPEC §7) */
+@theme {
+  --color-bg: #faf7f2;
+  --color-surface: #ffffff;
+  --color-ink: #1b2a3a;
+  --color-ink-muted: #5b6b7b;
+  --color-primary: #123c5a;
+  --color-primary-text: #ffffff;
+  --color-avni: #e8735a;
+  --color-avni-soft: #fce9e3;
+  --color-success: #2e8b57;
+  --color-success-soft: #e5f4ea;
+  --color-warning: #c98a0b;
+  --color-warning-soft: #fbf1dc;
+  --color-danger: #c0392b;
+  --color-danger-soft: #fbe7e5;
+  --color-border: #e8e2d9;
+  --color-offline: #6b7a8a;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+}

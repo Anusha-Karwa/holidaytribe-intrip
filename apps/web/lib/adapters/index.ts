@@ -1,0 +1,95 @@
+/**
+ * Adapter registry. Each service is mock when its MOCK_* flag is on OR its key is missing.
+ * Real implementations land in the phase that needs them:
+ *   weather (Open-Meteo, no key) — Phase 1 · LLM (Gemini) — Phase 4 · SMS (Twilio) — Phase 5 ·
+ *   payments (Razorpay test) — Phase 6 · flights (AviationStack) — Phase 7 · push (Expo) — Phase 8 ·
+ *   storage (Vercel Blob) — Phase 10.
+ */
+import { env } from '../env';
+import { getDb } from '../db';
+import {
+  mockFlights,
+  mockLLM,
+  mockPayments,
+  mockPush,
+  mockSms,
+  mockStorage,
+  mockSuppliers,
+  mockWeather,
+} from './mock';
+import { openMeteoWeather } from './openMeteo';
+import type {
+  FlightAdapter,
+  LLMAdapter,
+  PaymentAdapter,
+  PushAdapter,
+  SmsAdapter,
+  StorageAdapter,
+  SupplierAdapter,
+  WeatherAdapter,
+} from './types';
+
+export * from './types';
+
+export interface Adapters {
+  llm: LLMAdapter;
+  flights: FlightAdapter;
+  weather: WeatherAdapter;
+  sms: SmsAdapter;
+  payments: PaymentAdapter;
+  suppliers: SupplierAdapter;
+  storage: StorageAdapter;
+  push: PushAdapter;
+}
+
+export interface AdapterModes {
+  llm: 'mock' | 'gemini';
+  flights: 'mock' | 'aviationstack';
+  weather: 'open-meteo' | 'mock';
+  sms: 'mock' | 'twilio';
+  payments: 'mock' | 'razorpay';
+  suppliers: 'mock';
+  storage: 'mock' | 'vercel-blob';
+  push: 'mock' | 'expo';
+}
+
+/** Which implementation each adapter uses right now (shown by /api/health). */
+export function adapterModes(): AdapterModes {
+  return {
+    llm: 'mock', // Gemini adapter: Phase 4
+    flights: 'mock', // AviationStack: Phase 7
+    weather: process.env.MOCK_WEATHER === 'true' ? 'mock' : 'open-meteo',
+    sms: 'mock', // Twilio: Phase 5
+    payments: 'mock', // Razorpay test: Phase 6
+    suppliers: 'mock',
+    storage: 'mock', // Vercel Blob: Phase 10
+    push: 'mock', // Expo push: Phase 8
+  };
+}
+
+let cached: Adapters | undefined;
+let overrides: Partial<Adapters> = {};
+
+export function adapters(): Adapters {
+  if (!cached) {
+    env();
+    const modes = adapterModes();
+    const fallbackWeather = mockWeather();
+    cached = {
+      llm: mockLLM(),
+      flights: mockFlights(getDb),
+      weather: modes.weather === 'open-meteo' ? openMeteoWeather(fallbackWeather) : fallbackWeather,
+      sms: mockSms(getDb),
+      payments: mockPayments(),
+      suppliers: mockSuppliers(getDb),
+      storage: mockStorage(getDb),
+      push: mockPush(getDb),
+    };
+  }
+  return { ...cached, ...overrides };
+}
+
+/** Tests: swap individual adapters. */
+export function setAdapterOverrides(o: Partial<Adapters>) {
+  overrides = o;
+}
