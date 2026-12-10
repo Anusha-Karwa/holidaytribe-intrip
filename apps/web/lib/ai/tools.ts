@@ -1,5 +1,5 @@
 import { and, asc, desc, eq, gte, inArray, ne } from 'drizzle-orm';
-import { addonCatalog, bookings, destinationKit, profiles, tickets } from '@ht/db';
+import { addonCatalog, bookings, destinationKit, feedback, profiles, tickets } from '@ht/db';
 import {
   EDIT_KINDS,
   SEV_ORDER,
@@ -12,6 +12,7 @@ import {
   getTripPhase,
   localDateString,
   maxSeverity,
+  referralEligible,
   triage,
   zonedToUtc,
   type EditKind,
@@ -20,8 +21,8 @@ import {
 } from '@ht/shared';
 import { adapters, type ToolDeclaration } from '../adapters';
 import { signFileUrl } from '../adapters/mock';
-import { env } from '../env';
 import { evaluate, quote } from '../services/edits';
+import { ensureReferralCode, referralUrl } from '../services/referrals';
 import { createTicket, localEmergencyNumber, SLA_MS } from '../services/tickets';
 import { type AvniCtx, tripContext } from './context';
 import { searchKb } from './kb';
@@ -596,13 +597,33 @@ export async function executeTool(
     }
 
     case 'get_referral_link': {
+      // Same rules as the referral card (§13): a happy moment, no open ticket, nothing urgent in
+      // the last 24 h, and no rating ≤ 2 on this trip. The traveller asking counts as interest.
       const phase = getTripPhase(c.trip, c.now);
-      const happy = phase === 'post_trip' || c.trip.visaStatus === 'approved';
-      if (!happy || (await openUrgent(c)).length)
+      const [tix, given] = await Promise.all([
+        c.db
+          .select({ severity: tickets.severity, status: tickets.status, createdAt: tickets.createdAt })
+          .from(tickets)
+          .where(eq(tickets.tripId, c.trip.id)),
+        c.db
+          .select({ rating: feedback.rating })
+          .from(feedback)
+          .where(and(eq(feedback.tripId, c.trip.id), eq(feedback.profileId, c.profile.id))),
+      ]);
+      const happy =
+        phase === 'post_trip' || c.trip.visaStatus === 'approved' || given.some((f) => f.rating === 5);
+      const ok = referralEligible({
+        moment: happy ? 'post_trip' : null,
+        phase,
+        now: new Date(),
+        shownThisPhase: 0,
+        tickets: tix,
+        minRatingThisTrip: given.length ? Math.min(...given.map((f) => f.rating)) : null,
+      });
+      if (!ok.ok)
         return { result: { allowed: false, reason: 'Referral links are shared after a happy moment.' } };
-      const code = c.profile.referralCode;
-      if (!code) return { result: { allowed: false } };
-      const url = `${env().PUBLIC_WEB_URL.replace(/\/$/, '')}/r/${code}`;
+      const code = await ensureReferralCode(c.db, c.profile.id);
+      const url = referralUrl(code);
       return {
         result: {
           allowed: true,

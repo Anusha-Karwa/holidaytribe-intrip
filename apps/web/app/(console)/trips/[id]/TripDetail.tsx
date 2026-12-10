@@ -237,7 +237,22 @@ export function TripDetail({ id }: { id: string }) {
           </ul>
         </Card>
         <Card>
-          <h2 className="mb-2 font-semibold">Feedback</h2>
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <h2 className="font-semibold">Feedback</h2>
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() =>
+                void post(
+                  `/api/ops/trips/${id}/feedback-run`,
+                  {},
+                  'Feedback asks sent where the rules allow.',
+                )
+              }
+            >
+              Run feedback asks
+            </Button>
+          </div>
           <ul className="text-sm">
             {data.feedback.map((f) => (
               <li key={f.id}>

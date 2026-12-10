@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { EDIT_KINDS, FOOD_PREFS, LANGUAGES, PACES } from './enums';
+import { EDIT_KINDS, FEEDBACK_STAGES, FOOD_PREFS, LANGUAGES, PACES } from './enums';
 
 /** E.164-ish phone: +, 8–15 digits. Normalised before validation. */
 export const phoneSchema = z
@@ -55,4 +55,31 @@ export const opsEditQuoteSchema = z.object({
     .min(10)
     .max(7 * 24 * 60)
     .optional(),
+});
+
+/** Feedback (BUILD_SPEC §12): 5 faces → tags → optional comment. */
+export const feedbackSchema = z.object({
+  tripId: z.guid(),
+  bookingId: z.guid().nullish(),
+  stage: z.enum(FEEDBACK_STAGES),
+  rating: z.number().int().min(1).max(5),
+  tags: z.array(z.string().trim().min(1).max(40)).max(12).default([]),
+  comment: z.string().trim().max(1000).nullish(),
+  notReally: z.boolean().optional(),
+  clientMessageId: z.string().min(8).max(80).nullish(),
+});
+export type FeedbackBody = z.infer<typeof feedbackSchema>;
+
+export const referralShareSchema = z.object({
+  triggerMoment: z.string().trim().max(40).default('card'),
+  tripId: z.guid().nullish(),
+});
+
+/** `/r/[code]` landing: a friend leaves an Indian mobile number (demo). */
+export const landingSignupSchema = z.object({
+  phone: z
+    .string()
+    .transform((s) => s.replace(/[\s\-()]/g, ''))
+    .pipe(z.string().regex(/^(\+91)?[6-9]\d{9}$/, 'Enter a 10-digit Indian mobile number.')),
+  name: z.string().trim().max(60).nullish(),
 });

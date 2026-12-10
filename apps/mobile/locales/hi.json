@@ -439,7 +439,22 @@
     "ticketOpened": "हमारी टीम जल्द ही आपको संदेश भेजेगी।",
     "quickRoom": "आपके कमरे में सब ठीक है?",
     "notReally": "नहीं",
-    "rateTrip": "अपनी यात्रा को रेटिंग दें"
+    "rateTrip": "अपनी यात्रा को रेटिंग दें",
+    "short": "आपकी राय",
+    "yes": "हाँ, सब ठीक है",
+    "tagsAny": "और बताइए (वैकल्पिक)",
+    "faces": {
+      "1": "बहुत बुरा",
+      "2": "बुरा",
+      "3": "ठीक",
+      "4": "अच्छा",
+      "5": "बहुत पसंद आया"
+    },
+    "later": "बाद में",
+    "promptTitle": "{{title}} कैसा रहा?",
+    "promptBody": "बस तीन टैप। इससे दूसरे परिवारों को मदद मिलती है।",
+    "rateIt": "रेटिंग दें",
+    "offlineSaved": "सेव हो गया। ऑनलाइन होते ही भेज देंगे।"
   },
   "circle": {
     "title": "ट्रैवल सर्कल",
@@ -456,7 +471,11 @@
       "rewarded": "इनाम मिला"
     },
     "card": "किसी को यह पसंद आएगा? उन्हें ₹1,500 की छूट दें।",
-    "shareMessage": "Holiday Tribe ने हमारी {{destination}} यात्रा बहुत अच्छे से प्लान की। अपनी पहली यात्रा पर ₹1,500 की छूट पाएँ: {{url}}"
+    "shareMessage": "Holiday Tribe ने हमारी {{destination}} यात्रा बहुत अच्छे से प्लान की। अपनी पहली यात्रा पर ₹1,500 की छूट पाएँ: {{url}}",
+    "creditLine": "{{amount}} ट्रैवल क्रेडिट",
+    "empty": "अभी कोई इनवाइट नहीं। किसी अच्छे दिन के बाद अपना लिंक शेयर करें।",
+    "copyCode": "कोड कॉपी करें",
+    "nextTrip": "अवनी के साथ प्लान करें"
   },
   "suggest": {
     "notForMe": "मेरे लिए नहीं",
@@ -510,5 +529,38 @@
     "kit": "डेस्टिनेशन किट",
     "circle": "ट्रैवल सर्कल",
     "inbox": "इनबॉक्स"
+  },
+  "feedbackTags": {
+    "on_time": "समय पर",
+    "driver_waited": "ड्राइवर ने इंतज़ार किया",
+    "clean_car": "साफ़ गाड़ी",
+    "helped_with_luggage": "सामान में मदद की",
+    "late_pickup": "पिकअप देर से",
+    "hard_to_find_driver": "ड्राइवर ढूँढना मुश्किल",
+    "unsafe_driving": "असुरक्षित ड्राइविंग",
+    "great_for_kids": "बच्चों के लिए बढ़िया",
+    "veg_friendly_breakfast": "शाकाहारी नाश्ता",
+    "close_to_beach": "बीच के पास",
+    "helpful_staff": "मददगार स्टाफ़",
+    "room_smaller_than_photos": "कमरा फ़ोटो से छोटा",
+    "noisy": "शोर",
+    "not_clean": "साफ़ नहीं",
+    "worth_the_money": "पैसा वसूल",
+    "good_for_elders": "बुज़ुर्गों के लिए अच्छा",
+    "great_guide": "बढ़िया गाइड",
+    "too_rushed": "बहुत जल्दबाज़ी",
+    "crowded": "भीड़",
+    "hidden_costs": "छिपे हुए ख़र्च",
+    "well_planned": "अच्छी प्लानिंग",
+    "relaxed_pace": "आराम की रफ़्तार",
+    "great_hotels": "बढ़िया होटल",
+    "helpful_support": "मददगार सपोर्ट",
+    "too_packed": "बहुत भरा हुआ",
+    "long_drives": "लंबी ड्राइव",
+    "slow_support": "धीमा सपोर्ट",
+    "indian_food_available": "भारतीय खाना मिला",
+    "jain_options": "जैन विकल्प",
+    "hindi_speaking_staff": "हिंदी बोलने वाला स्टाफ़",
+    "good_for_parents": "माता-पिता के लिए अच्छा"
   }
 }

@@ -188,6 +188,7 @@ async function notifyTraveller(db: Db, e: Edit, title: string, body: string, car
   if (e.requestedBy) {
     await adapters().push.send(e.requestedBy, title, body, {
       editId: e.id,
+      tripId: e.tripId,
       kind: 'edit',
       route: `/edit/quote/${e.id}`,
     });
@@ -232,7 +233,13 @@ async function applyToBooking(db: Db, trip: Trip, e: Edit, b: Booking | null): P
       endAt: new Date(startAt.getTime() + (a?.durationMinutes ?? 120) * 60_000),
       dayIndex,
       locationName: a?.destinationCity ?? null,
-      details: { addedVia: 'edit', editId: e.id, people: p.people, swappedFor: swapped?.id ?? null },
+      details: {
+        addedVia: 'edit',
+        editId: e.id,
+        addonId: a?.id ?? null,
+        people: p.people,
+        swappedFor: swapped?.id ?? null,
+      },
       pricePaise: (e.diffPaise ?? 0) + (swapped?.pricePaise ?? 0),
       inclusions: a?.pickupIncluded ? ['Hotel pickup'] : [],
     });
@@ -458,6 +465,7 @@ export async function opsQuote(
       `${card.item}: ${formatINRDiff(input.diffPaise)}`,
       {
         editId: e.id,
+        tripId: e.tripId,
         kind: 'edit',
         route: `/edit/quote/${e.id}`,
       },

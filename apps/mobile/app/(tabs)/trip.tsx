@@ -23,7 +23,7 @@ import {
   TodayCard,
   WeatherLine,
 } from '../../src/features/homeSections';
-import { NudgeCard, type Nudge } from '../../src/features/nudges';
+import { FeedbackPromptCard, NudgeCard, type Nudge } from '../../src/features/nudges';
 import { todayAndNext, useHome, useNow, usePack, usePackMeta, useTrips } from '../../src/features/trip';
 import { api } from '../../src/lib/api';
 import { fmtIST, fmtTime } from '../../src/lib/format';
@@ -82,7 +82,8 @@ export default function TripHome() {
   const openSev12 = (home.data?.openTickets ?? []).some(
     (x) => x.severity === 'SEV1' || x.severity === 'SEV2',
   );
-  const nudge = (home.data as { nudge?: Nudge } | undefined)?.nudge;
+  const nudge = home.data?.nudge as Nudge | null | undefined;
+  const prompt = home.data?.feedbackPrompt as Nudge | null | undefined;
   const refresh = (
     <RefreshControl
       refreshing={pack.isFetching || home.isFetching}
@@ -140,6 +141,7 @@ export default function TripHome() {
             onPress={() => router.push(`/plan/${b.id}`)}
           />
         ))}
+        {!openSev12 ? <FeedbackPromptCard prompt={prompt} tripId={tripId!} /> : null}
         {!openSev12 ? <NudgeCard nudge={nudge} tripId={tripId!} destination={destination} /> : null}
       </Screen>
     );
@@ -172,6 +174,7 @@ export default function TripHome() {
         <T variant="heading">{t('story.title')}</T>
         <T color={colors.inkMuted}>{t('memories.storyCta')}</T>
       </Card>
+      <FeedbackPromptCard prompt={prompt?.payload.stage === 'trip' ? null : prompt} tripId={tripId!} />
       {/* Referral and next-trip cards only when the server's nudge rules allow (BUILD_SPEC §13). */}
       <NudgeCard nudge={nudge} tripId={tripId!} destination={destination} />
       <View style={{ height: spacing.xl }} />

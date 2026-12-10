@@ -28,7 +28,7 @@ export default function Visa() {
   if (!pack) return <LoadingScreen />;
   const status = home?.visaStatus ?? pack.trip.visaStatus;
   const at = STEP_INDEX[status] ?? -1;
-  const nudge = (home as { nudge?: Nudge } | undefined)?.nudge;
+  const nudge = home?.nudge as Nudge | null | undefined;
   return (
     <>
       <Stack.Screen options={{ title: t('visa.title') }} />

@@ -196,7 +196,7 @@ export function mockPush(getDb: GetDb): PushAdapter {
     async send(profileId, title, body, data) {
       const db = await getDb();
       await db.insert(notificationsLog).values({ profileId, title, body, data: data ?? null });
-      console.log(`[push:mock] → ${profileId}: ${title} — ${body}`);
+      console.log(`[push:mock${data?.inboxOnly ? ' inbox-only' : ''}] → ${profileId}: ${title} — ${body}`);
     },
   };
 }

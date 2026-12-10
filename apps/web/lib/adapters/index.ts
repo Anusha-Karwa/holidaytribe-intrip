@@ -2,7 +2,7 @@
  * Adapter registry. Each service is mock when its MOCK_* flag is on OR its key is missing.
  * Real implementations land in the phase that needs them:
  *   weather (Open-Meteo, no key) — Phase 1 · LLM (Gemini) — Phase 4 · SMS (Twilio) — Phase 5 ·
- *   payments (Razorpay test) — Phase 6 · flights (AviationStack) — Phase 7 · push (Expo) — Phase 8 ·
+ *   payments (Razorpay test) — Phase 6 · flights (AviationStack) — Phase 7 · push (Expo) ·
  *   storage (Vercel Blob) — Phase 10.
  */
 import { env } from '../env';
@@ -19,6 +19,8 @@ import {
 } from './mock';
 import { geminiLLM } from './gemini';
 import { razorpayPayments } from './razorpay';
+import { expoPush } from './expoPush';
+import { withQuietHours } from './quietHours';
 import { twilioSms } from './twilio';
 import { openMeteoWeather } from './openMeteo';
 import type {
@@ -70,7 +72,7 @@ export function adapterModes(): AdapterModes {
       !env().MOCK_PAYMENTS && env().RAZORPAY_KEY_ID && env().RAZORPAY_KEY_SECRET ? 'razorpay' : 'mock',
     suppliers: 'mock',
     storage: 'mock', // Vercel Blob: Phase 10
-    push: 'mock', // Expo push: Phase 8
+    push: env().MOCK_PUSH ? 'mock' : 'expo',
   };
 }
 
@@ -108,7 +110,10 @@ export function adapters(): Adapters {
           : mockPayments(),
       suppliers: mockSuppliers(getDb),
       storage: mockStorage(getDb),
-      push: mockPush(getDb),
+      push: withQuietHours(
+        modes.push === 'expo' ? expoPush(getDb, env().EXPO_ACCESS_TOKEN) : mockPush(getDb),
+        getDb,
+      ),
     };
   }
   return { ...cached, ...overrides };

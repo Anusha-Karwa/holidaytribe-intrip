@@ -12,3 +12,5 @@ export * from './triage';
 export * from './chat';
 export * from './editRules';
 export * from './guardianRules';
+export * from './scoring';
+export * from './nudgeRules';

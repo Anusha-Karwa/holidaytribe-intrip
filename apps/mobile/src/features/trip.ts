@@ -53,10 +53,14 @@ export interface HomeData {
   passportsUploaded: number;
   members: number;
   hasInsurance: boolean;
-  suggestion?: unknown;
-  referral?: unknown;
-  feedbackPrompt?: unknown;
-  nextTripIdeas?: unknown;
+  /** At most one feed card (referral / add-on / next-trip ideas). */
+  nudge?: {
+    id: string;
+    kind: 'addon' | 'referral' | 'next_trip' | 'feedback';
+    payload: Record<string, unknown>;
+  } | null;
+  /** At most one feedback ask. */
+  feedbackPrompt?: { id: string; kind: 'feedback'; payload: Record<string, unknown> } | null;
 }
 
 /** The traveller's trips; picks an active trip (in-trip first, then the next one). */

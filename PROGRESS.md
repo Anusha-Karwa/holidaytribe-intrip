@@ -11,7 +11,7 @@
 - [x] Phase 5: Support, severity, handover, Ops Console v1 (ops APIs: queue/claim/reply/resolve/escalate/sms/credit; SLA sweep via `/api/cron/sla` + the console poll; inbound SMS webhook (Twilio signature check, form/JSON) + simulator; Twilio REST adapter; Ops Console: login, queue with SEV1 banner/flash/sound/60 s countdown, ticket view, SMS page, trips list + trip page with visa control and demo clock). Acceptance checked in Chromium: Avni SEV1 → queue in ~0.5–2.4 s, claim → reply shows in the app chat, simulated SMS → ticket
 - [x] Phase 6: Booking edits (APIs: options per booking, evaluate, quote, requote, pay, confirm, cancel, GET; supplier apply with booking/timeline/pack/push/chat updates; failure → auto-refund + apology + SEV3 ticket; ops quotes for agent-led requests; Razorpay test adapter + hosted `/pay/[editId]` checkout; mobile "Change this" screen, Price Card with re-quote warning, mock payment sheet, pending/confirmed/failed states; Ops `/edits` page). Checked in Chromium on the Expo web build: extra night → Price Card → test payment → confirmed; change hotel → expert quote from the console → Price Card
 - [x] Phase 7: Avni Guardian (`@ht/shared/guardianRules` with 19 tests: arrival/departure delay re-timing, cancellation → SEV2, driver late → SEV1 at night at airports with plan B, rain ≥ 70% swap offer, watch windows, SMS when unseen 10 min, source disagreement, "took a taxi" → refund check; Guardian runner + `/api/cron/guardian`; dedupe per status; auto re-time never compounds; push + chat + SMS + timeline; ops simulator on the trip page; rain swap goes through the normal Price Card (swapped activity credited). Checked in Chromium: simulator delay → traveller alert → timeline "by Avni Guardian")
-- [ ] Phase 8: Feedback, scoring, referrals, suggestions, notifications
+- [x] Phase 8: Feedback, scoring, referrals, suggestions, notifications (`@ht/shared/scoring` with the 4.42 / 4.58 example, recency 0.5, verified-only, red flag and remove-from-defaults; `@ht/shared/nudgeRules` with referral eligibility (24 h after SEV1/SEV2, ≤ 2 rating, open ticket, one per phase), add-on scoring (+3/+2/+2/+1/−5/−3, ≥ 4, one a day, not 22–08), next-trip table, feedback ask schedule (one a day, skip during open tickets) and push quiet hours 22–07 (Guardian SEV1/SEV2 and ticket replies exempt); feedback flow with mock/Gemini tagging, low rating → "fix it now" SEV3 ticket; supplier rescoring on every review + `/api/cron/scoring`; `/api/cron/feedback-scheduler`; Ops `/reviews` with review-card preview + "travellers like you" + referrals (Mark booked → ₹1,500 credit + push); Travel Circle screen; `/r/[code]` landing; Trip Home feedback ask + one nudge card; Expo push adapter (`MOCK_PUSH=false`). Checked in Chromium: ops "Run feedback asks" → app prompt → 2★ + tags + Hinglish comment → fix-it ticket → `/reviews`; landing sign-up → Mark booked → app shows ₹1,500 credit)
 - [ ] Phase 9: Trip Story + analytics + KPI dashboard
 - [ ] Phase 10: Deploy
 - [ ] Phase 11: Polish and demo
@@ -37,6 +37,7 @@ Gates: `pnpm typecheck && pnpm lint && pnpm test`.
 | 5     | 144    | 11  | 98  | 18     |
 | 6     | 144    | 11  | 107 | 19     |
 | 7     | 163    | 11  | 114 | 19     |
+| 8     | 203    | 11  | 125 | 20     |
 
 ## Known issues / environment notes
 
@@ -58,7 +59,11 @@ Gates: `pnpm typecheck && pnpm lint && pnpm test`.
 - Build runs in a cloud container: no iOS/Android simulator, so Maestro e2e and "real airplane mode" checks must be run on the user's machine/phone. Mobile is verified here via typecheck, Jest/RNTL and Expo web export.
 - PGlite is single-process: stop `pnpm dev` before `pnpm db:seed`. The web app auto-migrates/seeds an empty PGlite DB.
 - TypeScript pinned to 6.0.x: TS 7.0 is out but typescript-eslint supports `<6.1`.
-- `supplier_items` review aggregates for the demo villas are seeded directly; per-review `feedback` rows come with the analytics seed (Phase 8/9). Scoring must not wipe these aggregates.
+- `supplier_items` review aggregates are seeded as an _imported baseline_ (`imported_review_count/rating_sum/tags`, counted as recent + verified); app feedback is added on top on every rescore. Two extra Ubud premium hotels are seeded so the segment prior is 4.3 (spec example: new villa 4.42 < established 4.58).
+- Quiet hours hold routine pushes in the in-app inbox only (not re-sent at 07:00). Referral pushes have no trip, so no quiet-hours check.
+- `/api/r/[code]` sign-up limiter is in-memory per instance (fine for the MVP; use a shared store at scale).
+- Quick "All good with your room?" answers are stored but don't move a hotel's score (binary, not a rating).
+- Expo remote push needs an EAS projectId in `app.json` (`extra.eas.projectId`); without it the app uses local notifications and the inbox.
 - Numeric score columns use `double precision` instead of `numeric` (Drizzle returns numeric as strings).
 - Mock flight status rows are keyed by the trip-local date of departure.
 - Indian consulate (Bali) contact is flagged `verifyBeforeLaunch`; restaurants and hospitals are flagged sample listings.

@@ -7,6 +7,7 @@ import { getTripHome } from '@/lib/services/home';
 export const GET = route<Params<{ id: string }>>(async (req, { params }) => {
   const { id } = await params;
   const db = await getDb();
-  const { trip } = await requireTripMember(db, await requireAuth(req), id);
-  return json(await getTripHome(db, trip));
+  const claims = await requireAuth(req);
+  const { trip, staff } = await requireTripMember(db, claims, id);
+  return json(await getTripHome(db, trip, staff ? null : claims.sub));
 });

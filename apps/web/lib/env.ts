@@ -38,6 +38,7 @@ const schema = z.object({
   BLOB_READ_WRITE_TOKEN: str,
   MOCK_STORAGE: bool(true),
   EXPO_ACCESS_TOKEN: str,
+  MOCK_PUSH: bool(true),
   OPS_ALERT_WEBHOOK_URL: str,
   DEMO_MODE: bool(false),
   PUBLIC_WEB_URL: z.string().optional().default('http://localhost:3000'),

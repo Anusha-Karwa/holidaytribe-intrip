@@ -16,3 +16,17 @@ test('no empty strings', () => {
   expect(vals(en).filter((v) => v === '')).toEqual([]);
   expect(vals(hi).filter((v) => v === '')).toEqual([]);
 });
+
+test('every feedback tag chip has EN + HI copy', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { FEEDBACK_TAGS, INDIA_TAGS } = require('@ht/shared') as typeof import('@ht/shared');
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { tagKey } = require('../src/features/feedback') as typeof import('../src/features/feedback');
+  const all = [...Object.values(FEEDBACK_TAGS).flatMap((s) => [...s.positive, ...s.negative]), ...INDIA_TAGS];
+  const enTags = (en as { feedbackTags: Record<string, string> }).feedbackTags;
+  const hiTags = (hi as { feedbackTags: Record<string, string> }).feedbackTags;
+  for (const tag of all) {
+    expect(enTags[tagKey(tag)]).toBe(tag);
+    expect(hiTags[tagKey(tag)]).toBeTruthy();
+  }
+});

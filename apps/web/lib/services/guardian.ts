@@ -68,7 +68,7 @@ async function alreadyLogged(db: Db, tripId: string, kind: GEvent['kind'], key: 
 }
 
 /** Push to every traveller on the trip; SMS the lead if the app hasn't been seen for 10 min in-trip. */
-async function deliver(db: Db, trip: Trip, now: Date, ev: GEvent, card?: UiCard) {
+async function deliver(db: Db, trip: Trip, now: Date, ev: GEvent, card?: UiCard, severity = 'SEV2') {
   const members = await db
     .select({
       id: profiles.id,
@@ -86,6 +86,8 @@ async function deliver(db: Db, trip: Trip, now: Date, ev: GEvent, card?: UiCard)
         guardianEventId: ev.id,
         kind: 'guardian',
         tripId: trip.id,
+        // Time-critical changes push even at night; a rain idea waits for the morning (quiet hours).
+        severity,
       }),
     ),
   );
@@ -149,7 +151,9 @@ async function record(
       ticketId,
     })
     .returning();
-  await deliver(db, trip, now, ev!, input.card);
+  const severity =
+    d.action.type === 'ticket' ? d.action.severity : d.kind === 'rain_forecast' ? 'SEV3' : 'SEV2';
+  await deliver(db, trip, now, ev!, input.card, severity);
   return ev!;
 }
 

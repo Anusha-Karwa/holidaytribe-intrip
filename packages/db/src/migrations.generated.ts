@@ -12,4 +12,8 @@ export const MIGRATIONS: { name: string; sql: string }[] = [
     name: '0002_match_kb.sql',
     sql: '-- Top-k knowledge-base chunks: global chunks + chunks for the given trip, by cosine similarity.\nCREATE OR REPLACE FUNCTION match_kb(query vector(768), trip uuid, k int)\nRETURNS TABLE (id uuid, source text, trip_id uuid, title text, content text, is_sample boolean, similarity double precision)\nLANGUAGE sql STABLE AS $$\n  SELECT c.id, c.source, c.trip_id, c.title, c.content, c.is_sample, 1 - (c.embedding <=> query) AS similarity\n  FROM kb_chunks c\n  WHERE c.embedding IS NOT NULL AND (c.trip_id IS NULL OR c.trip_id = trip)\n  ORDER BY c.embedding <=> query\n  LIMIT k;\n$$;\n',
   },
+  {
+    name: '0003_slow_steel_serpent.sql',
+    sql: 'ALTER TABLE "addon_catalog" ADD COLUMN "category" text DEFAULT \'activity\' NOT NULL;--> statement-breakpoint\nALTER TABLE "feedback" ADD COLUMN "ticket_id" uuid;--> statement-breakpoint\nALTER TABLE "supplier_items" ADD COLUMN "imported_review_count" integer DEFAULT 0 NOT NULL;--> statement-breakpoint\nALTER TABLE "supplier_items" ADD COLUMN "imported_rating_sum" integer DEFAULT 0 NOT NULL;--> statement-breakpoint\nALTER TABLE "supplier_items" ADD COLUMN "imported_tags" jsonb DEFAULT \'[]\'::jsonb NOT NULL;--> statement-breakpoint\nALTER TABLE "supplier_items" ADD COLUMN "quality_flag" text;--> statement-breakpoint\nALTER TABLE "feedback" ADD CONSTRAINT "feedback_ticket_id_tickets_id_fk" FOREIGN KEY ("ticket_id") REFERENCES "public"."tickets"("id") ON DELETE no action ON UPDATE no action;',
+  },
 ];

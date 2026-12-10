@@ -439,7 +439,22 @@
     "ticketOpened": "Our team will message you shortly.",
     "quickRoom": "All good with your room?",
     "notReally": "Not really",
-    "rateTrip": "Rate your trip"
+    "rateTrip": "Rate your trip",
+    "short": "Your feedback",
+    "yes": "Yes, all good",
+    "tagsAny": "Tell us more (optional)",
+    "faces": {
+      "1": "Terrible",
+      "2": "Bad",
+      "3": "Okay",
+      "4": "Good",
+      "5": "Loved it"
+    },
+    "later": "Later",
+    "promptTitle": "How was {{title}}?",
+    "promptBody": "Three taps. It helps other families.",
+    "rateIt": "Rate it",
+    "offlineSaved": "Saved. We’ll send it when you’re back online."
   },
   "circle": {
     "title": "Travel Circle",
@@ -456,7 +471,11 @@
       "rewarded": "Rewarded"
     },
     "card": "Know someone who'd love this? Give them ₹1,500 off.",
-    "shareMessage": "Holiday Tribe planned our {{destination}} trip beautifully. Get ₹1,500 off your first trip: {{url}}"
+    "shareMessage": "Holiday Tribe planned our {{destination}} trip beautifully. Get ₹1,500 off your first trip: {{url}}",
+    "creditLine": "{{amount}} travel credit",
+    "empty": "No invites yet. Share your link after a great day.",
+    "copyCode": "Copy code",
+    "nextTrip": "Plan with Avni"
   },
   "suggest": {
     "notForMe": "Not for me",
@@ -510,5 +529,38 @@
     "kit": "Destination kit",
     "circle": "Travel Circle",
     "inbox": "Inbox"
+  },
+  "feedbackTags": {
+    "on_time": "On time",
+    "driver_waited": "Driver waited",
+    "clean_car": "Clean car",
+    "helped_with_luggage": "Helped with luggage",
+    "late_pickup": "Late pickup",
+    "hard_to_find_driver": "Hard to find driver",
+    "unsafe_driving": "Unsafe driving",
+    "great_for_kids": "Great for kids",
+    "veg_friendly_breakfast": "Veg-friendly breakfast",
+    "close_to_beach": "Close to beach",
+    "helpful_staff": "Helpful staff",
+    "room_smaller_than_photos": "Room smaller than photos",
+    "noisy": "Noisy",
+    "not_clean": "Not clean",
+    "worth_the_money": "Worth the money",
+    "good_for_elders": "Good for elders",
+    "great_guide": "Great guide",
+    "too_rushed": "Too rushed",
+    "crowded": "Crowded",
+    "hidden_costs": "Hidden costs",
+    "well_planned": "Well planned",
+    "relaxed_pace": "Relaxed pace",
+    "great_hotels": "Great hotels",
+    "helpful_support": "Helpful support",
+    "too_packed": "Too packed",
+    "long_drives": "Long drives",
+    "slow_support": "Slow support",
+    "indian_food_available": "Indian food available",
+    "jain_options": "Jain options",
+    "hindi_speaking_staff": "Hindi-speaking staff",
+    "good_for_parents": "Good for parents"
   }
 }

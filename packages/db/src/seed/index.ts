@@ -6,7 +6,17 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import bcrypt from 'bcryptjs';
 import { sql } from 'drizzle-orm';
-import { addDaysToDateString, chunkText, formatINR, hashEmbed, localDateString } from '@ht/shared';
+import {
+  addDaysToDateString,
+  bayesianScore,
+  chunkText,
+  formatINR,
+  hashEmbed,
+  localDateString,
+  NEW_ITEM_THRESHOLD,
+  priorFor,
+  round2,
+} from '@ht/shared';
 import type { DbHandle } from '../client';
 import * as s from '../schema';
 import { BALI_TZ, baliAddons, baliBookings, baliKit, baliSupplierItems } from './bali';
@@ -142,8 +152,23 @@ export async function seedDemo(handle: DbHandle, opts: SeedOptions = {}): Promis
 
   // ── supplier items
   const supplierSeeds = [...baliSupplierItems, ...extraSupplierItems];
+  // Bayesian score per §12: prior = peer average (same type + city + band), blended with the expert score.
+  const seedScore = (it: (typeof supplierSeeds)[number]) => {
+    const peers = supplierSeeds
+      .filter(
+        (p) =>
+          p.key !== it.key &&
+          p.type === it.type &&
+          p.destinationCity === it.destinationCity &&
+          p.priceBand === it.priceBand &&
+          p.reviewCount >= NEW_ITEM_THRESHOLD,
+      )
+      .map((p) => p.ratingSum / p.reviewCount);
+    return round2(bayesianScore(priorFor(peers, it.expertInspectionScore), it.ratingSum, it.reviewCount));
+  };
   await db.insert(s.supplierItems).values(
     supplierSeeds.map((it) => ({
+      bayesScore: seedScore(it),
       id: sid(it.key),
       name: it.name,
       type: it.type,
@@ -155,6 +180,9 @@ export async function seedDemo(handle: DbHandle, opts: SeedOptions = {}): Promis
       ratingSum: it.ratingSum,
       weightedN: it.reviewCount,
       weightedSum: it.ratingSum,
+      importedReviewCount: it.reviewCount,
+      importedRatingSum: it.ratingSum,
+      importedTags: it.topTags,
       topTags: it.topTags,
       isNew: it.reviewCount < 5,
     })),
@@ -454,6 +482,7 @@ export async function seedDemo(handle: DbHandle, opts: SeedOptions = {}): Promis
       description: a.description,
       pricePaisePerPerson: a.pricePaisePerPerson,
       durationMinutes: a.durationMinutes,
+      category: a.category,
       tags: a.tags,
       pickupIncluded: a.pickupIncluded,
       availableSlots: a.availableSlots,

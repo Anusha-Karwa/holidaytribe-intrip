@@ -2,6 +2,8 @@ import { and, desc, eq, ne, sql } from 'drizzle-orm';
 import { bookings, documents, guardianEvents, tickets, tripMembers, trips, type Db } from '@ht/db';
 import { addDaysToDateString, localDateString } from '@ht/shared';
 import { adapters } from '../adapters';
+import { feedbackPrompts } from './feedback';
+import { selectNudge } from './nudges';
 import { tripNow, tripTiming } from './trips';
 
 type Trip = typeof trips.$inferSelect;
@@ -17,7 +19,7 @@ function weatherSpot(rows: (typeof bookings.$inferSelect)[], now: Date) {
 }
 
 /** Live (online-only) data for Trip Home; the static bits come from the offline pack. */
-export async function getTripHome(db: Db, trip: Trip) {
+export async function getTripHome(db: Db, trip: Trip, profileId?: string | null) {
   const now = await tripNow(db, trip.id);
   const timing = tripTiming(trip, now);
   const [rows, openTickets, events, passportCount, memberCount] = await Promise.all([
@@ -48,8 +50,17 @@ export async function getTripHome(db: Db, trip: Trip) {
     const date = timing.phase === 'pre_trip' ? trip.startDate : today;
     weather = { city: spot.locationName, ...(await adapters().weather.getDaily(spot.lat, spot.lng, date)) };
   }
+  // At most one feed card + one feedback ask (staff viewing a trip get neither).
+  const [nudge, prompts] = profileId
+    ? await Promise.all([
+        selectNudge(db, trip, profileId, { rainProbability: weather?.rainProbabilityMax ?? null }),
+        feedbackPrompts(db, trip.id, profileId),
+      ])
+    : [null, []];
   return {
     ...timing,
+    nudge,
+    feedbackPrompt: prompts[0] ?? null,
     today,
     tomorrow: addDaysToDateString(today, 1),
     visaStatus: trip.visaStatus,

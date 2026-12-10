@@ -46,6 +46,7 @@ export interface AddonSeed {
   description: string;
   pricePaisePerPerson: number;
   durationMinutes: number;
+  category: string;
   tags: string[];
   pickupIncluded: boolean;
   availableSlots: { times: string[]; remainingPerSlot: number };

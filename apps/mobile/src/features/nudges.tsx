@@ -1,12 +1,13 @@
 import type { TFunction } from 'i18next';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
-import { Share } from 'react-native';
+import { Alert, Linking, Share } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { ReferralCard, SuggestionCard } from '../components/Cards';
-import { Card, PrimaryButton, T } from '../components/ui';
+import { Card, PrimaryButton, SecondaryButton, T } from '../components/ui';
 import { api } from '../lib/api';
 import { colors } from '../theme/tokens';
+import { requestEdit } from './requestEdit';
 
 export interface Nudge {
   id: string;
@@ -51,12 +52,13 @@ export function NudgeCard({
           slotsLeft: p.slotsLeft,
           reason: p.reason,
         }}
-        onOpen={() => {
+        onOpen={async () => {
           act.mutate();
-          router.push({
-            pathname: '/edit/[bookingId]',
-            params: { bookingId: p.anchorBookingId, kind: 'add_activity', addonId: p.addonId },
-          });
+          // Ask for a quote and open the Price Card; nothing is booked until the traveller confirms there.
+          const msg = await requestEdit(
+            p.request ?? { kind: 'add_activity', payload: { addonId: p.addonId } },
+          );
+          if (msg) Alert.alert(p.title, msg);
         }}
         onDismiss={() => dismiss.mutate()}
       />
@@ -84,9 +86,44 @@ export function NudgeCard({
             <T color={colors.inkMuted}>{` — ${i.why}`}</T>
           </T>
         ))}
-        <PrimaryButton title={t('home.planWithAvni')} onPress={() => act.mutate()} />
+        <PrimaryButton
+          testID="next-trip-plan"
+          title={t('home.planWithAvni')}
+          onPress={() => {
+            act.mutate();
+            if (typeof p.url === 'string') void Linking.openURL(p.url);
+          }}
+        />
+        <SecondaryButton title={t('suggest.notForMe')} onPress={() => dismiss.mutate()} />
       </Card>
     );
   }
   return null;
+}
+
+/** The one feedback ask (max one a day, from the server scheduler). Never a pop-up. */
+export function FeedbackPromptCard({ prompt, tripId }: { prompt: Nudge | null | undefined; tripId: string }) {
+  const { t } = useTranslation();
+  const qc = useQueryClient();
+  const later = useMutation({
+    mutationFn: () => api(`/api/nudges/${prompt!.id}/dismiss`, { body: {} }),
+    onSettled: () => qc.invalidateQueries({ queryKey: ['home', tripId] }),
+  });
+  if (!prompt) return null;
+  const p = prompt.payload;
+  const open = () =>
+    router.push({
+      pathname: '/feedback/[bookingId]',
+      params: { bookingId: p.bookingId ?? 'trip', stage: p.stage, ...(p.quickRoom ? { quick: 'room' } : {}) },
+    });
+  return (
+    <Card tone="avni" testID="feedback-prompt">
+      <T variant="heading">
+        {p.quickRoom ? t('feedback.quickRoom') : t('feedback.promptTitle', { title: p.title })}
+      </T>
+      <T color={colors.inkMuted}>{p.quickRoom ? p.title : t('feedback.promptBody')}</T>
+      <PrimaryButton testID="feedback-prompt-open" tone="avni" title={t('feedback.rateIt')} onPress={open} />
+      <SecondaryButton title={t('feedback.later')} onPress={() => later.mutate()} />
+    </Card>
+  );
 }

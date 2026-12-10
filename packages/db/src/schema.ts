@@ -181,6 +181,11 @@ export const supplierItems = pgTable(
     expertNote: text(),
     reviewCount: integer().notNull().default(0),
     ratingSum: integer().notNull().default(0),
+    /** Verified reviews imported from before the app (counted as recent; recompute adds app feedback). */
+    importedReviewCount: integer().notNull().default(0),
+    importedRatingSum: integer().notNull().default(0),
+    importedTags: jsonb().$type<{ tag: string; count: number; positive: boolean }[]>().notNull().default([]),
+    qualityFlag: text(),
     weightedN: doublePrecision().notNull().default(0),
     weightedSum: doublePrecision().notNull().default(0),
     bayesScore: doublePrecision(),
@@ -362,6 +367,8 @@ export const feedback = pgTable(
       .notNull()
       .default(sql`'{}'::text[]`),
     aiSummary: text(),
+    /** SEV3 ticket opened when the traveller asked us to fix something (rating ≤ 2 / "Not really"). */
+    ticketId: uuid().references(() => tickets.id),
     clientMessageId: text().unique(),
     ...timestamps,
   },
@@ -414,6 +421,8 @@ export const addonCatalog = pgTable(
     description: text().notNull(),
     pricePaisePerPerson: money().notNull(),
     durationMinutes: integer().notNull(),
+    /** "Not for me" hides this category for the rest of the trip. */
+    category: text().notNull().default('activity'),
     tags: text()
       .array()
       .notNull()

@@ -248,6 +248,7 @@ export async function replyTicket(
     }
     await adapters().push.send(t.openedBy, 'Holiday Tribe team', body.slice(0, 140), {
       ticketId: id,
+      tripId: t.tripId,
       kind: 'ops_reply',
     });
   }

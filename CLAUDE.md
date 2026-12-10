@@ -76,6 +76,14 @@
 - Guardian tickets use channel `guardian` and a system first message. Every event also posts an Avni chat message and pushes to all members; SMS to the lead when unseen > 10 min in-trip.
 - Cards can ask for a change with `confirm_card` action `request_edit` (`payload: { kind, payload }`); the app calls `/api/edits/quote` and opens the Price Card (`src/features/requestEdit.ts`).
 
+## Conventions (from Phase 8)
+
+- Feedback: `lib/services/feedback.ts` (`submitFeedback` → AI tags (Gemini JSON mode, keyword fallback; only comment + rating are sent) → rescore; `openFeedbackTicket` for "fix it now"; `runFeedbackScheduler(ForTrip)`; `feedbackPrompts`). Asks are `nudges` rows with `kind: 'feedback'` and `payload.key = <bookingId|trip>:<stage>`.
+- Scoring: pure in `@ht/shared/scoring`; `recomputeSupplier` = imported baseline + verified app reviews; prior from established peers (n ≥ 5) in the same type + city + band.
+- Nudges: `lib/services/nudges.ts` `selectNudge` returns at most one card (referral → add-on → next trip) and keeps today's card stable; rules in `@ht/shared/nudgeRules`. Referral ticket-recency uses the real clock (tickets are stamped in real time even in demo mode). Add-on "See details" calls `requestEdit(payload.request)` → Price Card.
+- Push goes through `adapters().push` which is wrapped by `withQuietHours`: pass `data.tripId` + `data.kind` (+ `severity` for Guardian) on every push.
+- Referrals: `lib/services/referrals.ts` (`ensureReferralCode`, `landingSignup`, `markReferralBooked` (idempotent, credits once)). Friends' phones are masked for the referrer.
+
 ## Decisions
 
 - (Phase 0) Gemini defaults: fast `gemini-3.5-flash-lite`, smart `gemini-3.8-flash`, embed `gemini-embedding-001` @ 768 dims — to be re-verified (function calling) in Phase 4.
