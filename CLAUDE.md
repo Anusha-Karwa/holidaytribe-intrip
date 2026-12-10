@@ -63,6 +63,13 @@
 - Claim → `human_active` + a system "X has joined" message with an `escalation_card` (agentName). Ops replies are `sender: 'ops'`; SMS tickets also go out by SMS.
 - Effects must use block bodies: `scrollIntoView` returns a Promise in new Chromium, which React treats as a cleanup.
 
+## Conventions (from Phase 6)
+
+- Edit lifecycle lives in `lib/services/editFlow.ts`: `requote` (fresh price; `changed` → app shows the warning and asks again; creates the payment order when money is due) → `pay` / `confirmFree` → `pending_supplier` → `applyEdit` (via `scheduleApply`) → `confirmed` | `refunded` / `failed` (+ SEV3 ticket). Ops quotes: `opsQuote`.
+- Edit routes check access with `editAccess(db, claims, editId, 'lead'?)`. Only the lead can quote/pay/confirm; any member can view.
+- Payments: mock sheet posts `{ payment: { orderId, status: 'success'|'failed' } }`; Razorpay posts the checkout fields to `/api/edits/:id/pay-callback` (the signature is the auth).
+- Tests that apply edits override suppliers: `setAdapterOverrides({ suppliers: mockSuppliers(getDb, { applyDelayMs: 0 }) })`.
+
 ## Decisions
 
 - (Phase 0) Gemini defaults: fast `gemini-3.5-flash-lite`, smart `gemini-3.8-flash`, embed `gemini-embedding-001` @ 768 dims — to be re-verified (function calling) in Phase 4.

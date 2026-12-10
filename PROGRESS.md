@@ -9,7 +9,7 @@
 - [x] Phase 3: Offline-first (SOS logged-out/offline + bundled fallback, Help sheet → ticket or SMS, ticket chat with outbox, offline Avni via FAQ + device triage, server de-dup by clientMessageId, pack reminders 7d/24h, Maestro flows). Triage (§10.2) built early here: 56 tests
 - [x] Phase 4: Avni chat (NDJSON streaming `/api/avni/chat`, 13 tools, spec prompt, SEV1 bypass, mock LLM with EN/Hinglish/Hindi intents, Gemini adapter (function calling + thought signatures, JSON mode, 768-d embeddings), KB search, token logging, 15 scripted conversations + agent-rule tests). editRules (§9, 43 tests) and the quote service were built here because Avni's edit tools need them. **Gemini not yet run live: needs GEMINI_API_KEY** (adapter verified against a faked HTTP stream)
 - [x] Phase 5: Support, severity, handover, Ops Console v1 (ops APIs: queue/claim/reply/resolve/escalate/sms/credit; SLA sweep via `/api/cron/sla` + the console poll; inbound SMS webhook (Twilio signature check, form/JSON) + simulator; Twilio REST adapter; Ops Console: login, queue with SEV1 banner/flash/sound/60 s countdown, ticket view, SMS page, trips list + trip page with visa control and demo clock). Acceptance checked in Chromium: Avni SEV1 → queue in ~0.5–2.4 s, claim → reply shows in the app chat, simulated SMS → ticket
-- [ ] Phase 6: Booking edits
+- [x] Phase 6: Booking edits (APIs: options per booking, evaluate, quote, requote, pay, confirm, cancel, GET; supplier apply with booking/timeline/pack/push/chat updates; failure → auto-refund + apology + SEV3 ticket; ops quotes for agent-led requests; Razorpay test adapter + hosted `/pay/[editId]` checkout; mobile "Change this" screen, Price Card with re-quote warning, mock payment sheet, pending/confirmed/failed states; Ops `/edits` page). Checked in Chromium on the Expo web build: extra night → Price Card → test payment → confirmed; change hotel → expert quote from the console → Price Card
 - [ ] Phase 7: Avni Guardian
 - [ ] Phase 8: Feedback, scoring, referrals, suggestions, notifications
 - [ ] Phase 9: Trip Story + analytics + KPI dashboard
@@ -35,8 +35,13 @@ Gates: `pnpm typecheck && pnpm lint && pnpm test`.
 | 3     | 101    | 11  | 58  | 18     |
 | 4     | 144    | 11  | 86  | 18     |
 | 5     | 144    | 11  | 98  | 18     |
+| 6     | 144    | 11  | 107 | 19     |
 
 ## Known issues / environment notes
+
+- Price holds (`quoteExpiresAt`) use real time, not the demo trip clock.
+- Razorpay: only the server side and the hosted checkout page were built; they need `RAZORPAY_KEY_ID/SECRET` (test mode) and `MOCK_PAYMENTS=false` and were not run against Razorpay here. Without keys the app uses the mock payment sheet.
+- Supplier apply runs after the response via Next `after()` (falls back to inline outside a request, e.g. tests). The mock supplier takes ~2 s.
 
 - SLA re-paging runs every time the Ops Console polls the queue (every 2 s) and from `/api/cron/sla`. Vercel Hobby cron runs at most once a day, so in production either keep a console open or point a free external pinger (e.g. cron-job.org) at `/api/cron/sla` with `Authorization: Bearer $CRON_SECRET`.
 - `/api/sms/inbound` with mock SMS only accepts requests in DEMO_MODE or from ops; with Twilio it checks `X-Twilio-Signature` against `PUBLIC_WEB_URL/api/sms/inbound`.

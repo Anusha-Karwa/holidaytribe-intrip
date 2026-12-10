@@ -18,6 +18,7 @@ import {
   mockWeather,
 } from './mock';
 import { geminiLLM } from './gemini';
+import { razorpayPayments } from './razorpay';
 import { twilioSms } from './twilio';
 import { openMeteoWeather } from './openMeteo';
 import type {
@@ -65,7 +66,8 @@ export function adapterModes(): AdapterModes {
       !env().MOCK_SMS && env().TWILIO_ACCOUNT_SID && env().TWILIO_AUTH_TOKEN && env().TWILIO_FROM_NUMBER
         ? 'twilio'
         : 'mock',
-    payments: 'mock', // Razorpay test: Phase 6
+    payments:
+      !env().MOCK_PAYMENTS && env().RAZORPAY_KEY_ID && env().RAZORPAY_KEY_SECRET ? 'razorpay' : 'mock',
     suppliers: 'mock',
     storage: 'mock', // Vercel Blob: Phase 10
     push: 'mock', // Expo push: Phase 8
@@ -100,7 +102,10 @@ export function adapters(): Adapters {
               from: env().TWILIO_FROM_NUMBER!,
             })
           : mockSms(getDb),
-      payments: mockPayments(),
+      payments:
+        modes.payments === 'razorpay'
+          ? razorpayPayments({ keyId: env().RAZORPAY_KEY_ID!, keySecret: env().RAZORPAY_KEY_SECRET! })
+          : mockPayments(),
       suppliers: mockSuppliers(getDb),
       storage: mockStorage(getDb),
       push: mockPush(getDb),

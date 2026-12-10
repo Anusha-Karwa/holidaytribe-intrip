@@ -106,12 +106,14 @@ export function Card({
   onPress,
   accessibilityLabel,
   tone,
+  testID,
 }: {
   children: ReactNode;
   style?: StyleProp<ViewStyle>;
   onPress?: () => void;
   accessibilityLabel?: string;
   tone?: 'avni' | 'success' | 'warning' | 'danger';
+  testID?: string;
 }) {
   const bg = tone
     ? {
@@ -121,10 +123,15 @@ export function Card({
         danger: colors.dangerSoft,
       }[tone]
     : colors.surface;
-  const body = <View style={[styles.card, { backgroundColor: bg }, style]}>{children}</View>;
+  const body = (
+    <View testID={onPress ? undefined : testID} style={[styles.card, { backgroundColor: bg }, style]}>
+      {children}
+    </View>
+  );
   if (!onPress) return body;
   return (
     <Pressable
+      testID={testID}
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}

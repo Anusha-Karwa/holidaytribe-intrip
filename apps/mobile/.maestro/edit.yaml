@@ -1,0 +1,31 @@
+# Phase 6 acceptance: self-serve edit with a Price Card → test payment → confirmed.
+# Seminyak hotel id = sid('booking:bali-hotel-seminyak') from the demo seed.
+appId: com.holidaytribe.intrip
+---
+- launchApp:
+    clearState: true
+- tapOn: 'Continue as Priya (Bali family)'
+- extendedWaitUntil:
+    visible: 'Trip readiness'
+    timeout: 20000
+- openLink: 'holidaytribe://settings'
+- tapOn:
+    id: 'preset-day-14'
+- openLink: 'holidaytribe://plan/dd4f8a98-cdfd-564b-9faf-a373aef2e718'
+- tapOn:
+    id: 'change-this'
+- tapOn:
+    id: 'edit-option-extra_night'
+- tapOn:
+    id: 'edit-submit'
+- assertVisible: 'Your price card'
+- assertVisible: 'Prices include taxes'
+- tapOn:
+    id: 'price-confirm'
+- assertVisible: 'Test payment'
+- tapOn:
+    id: 'pay-success'
+- extendedWaitUntil:
+    visible:
+      id: 'edit-confirmed'
+    timeout: 20000

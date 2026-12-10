@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { FOOD_PREFS, LANGUAGES, PACES } from './enums';
+import { EDIT_KINDS, FOOD_PREFS, LANGUAGES, PACES } from './enums';
 
 /** E.164-ish phone: +, 8–15 digits. Normalised before validation. */
 export const phoneSchema = z
@@ -36,3 +36,23 @@ export type OtpVerify = z.infer<typeof otpVerifySchema>;
 export type OpsLogin = z.infer<typeof opsLoginSchema>;
 export type DemoLogin = z.infer<typeof demoLoginSchema>;
 export type UpdateMe = z.infer<typeof updateMeSchema>;
+
+/** Booking edits (BUILD_SPEC §9). */
+export const editRequestSchema = z.object({
+  tripId: z.guid(),
+  bookingId: z.guid().nullish(),
+  kind: z.enum(EDIT_KINDS),
+  payload: z.record(z.string(), z.unknown()).default({}),
+});
+export type EditRequestBody = z.infer<typeof editRequestSchema>;
+export const editPaySchema = z.object({ payment: z.record(z.string(), z.unknown()) });
+export const opsEditQuoteSchema = z.object({
+  diffPaise: z.number().int().min(-10_000_000).max(50_000_000),
+  note: z.string().trim().max(500).optional(),
+  expiresInMinutes: z
+    .number()
+    .int()
+    .min(10)
+    .max(7 * 24 * 60)
+    .optional(),
+});

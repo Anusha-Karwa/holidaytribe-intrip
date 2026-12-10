@@ -393,7 +393,22 @@
     "pendingPromise": "Usually confirmed within 10 minutes. We'll notify you.",
     "confirmed": "Confirmed! Your plan is updated.",
     "failed": "The supplier couldn't confirm. We've refunded you in full and our team will call you.",
-    "status": "Change status"
+    "status": "Change status",
+    "yourExpert": "your trip expert",
+    "expertChip": "Trip expert",
+    "currentTime": "Now: {{time}}",
+    "meals": {
+      "vegetarian": "Vegetarian",
+      "jain": "Jain",
+      "vegan": "Vegan",
+      "no_preference": "No preference"
+    },
+    "leadOnlyPay": "Only the trip lead can confirm and pay for changes.",
+    "theSupplier": "the supplier",
+    "failedTitle": "We couldn't make that change",
+    "failedNoCharge": "The supplier couldn't confirm, so your plan stays as it was. Nothing was charged. Our team will call you with options.",
+    "kept": "You kept your plan. Nothing changed.",
+    "backToPlan": "Back to my plan"
   },
   "guardian": {
     "whatHappened": "What happened",

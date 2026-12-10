@@ -163,7 +163,7 @@ export async function allowedEdits(db: Db, trip: Trip, who: EditRequester, booki
   return out;
 }
 
-async function priceFor(
+export async function priceFor(
   db: Db,
   trip: Trip,
   booking: Booking | null,
@@ -259,7 +259,7 @@ export async function quote(
         newPricePaise: oldPrice + priced.diffPaise,
         diffPaise: priced.diffPaise,
         status: 'quoted',
-        quoteExpiresAt: new Date((await tripNow(db, trip.id)).getTime() + QUOTE_TTL_MS),
+        quoteExpiresAt: new Date(Date.now() + QUOTE_TTL_MS), // real time: a price hold
       })
       .returning();
     await track(

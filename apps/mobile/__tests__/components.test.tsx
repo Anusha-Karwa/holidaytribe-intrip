@@ -37,3 +37,21 @@ test('StatusChip renders label', async () => {
 test('delayText is human readable', () => {
   expect(typeof delayText(150)).toBe('string');
 });
+
+test('PriceCard warns when the price changed on re-quote, and free changes say "Confirm change"', async () => {
+  await render(
+    <PriceCard
+      quote={{ item: 'Extra night', oldPricePaise: 0, newPricePaise: 15500_00, diffPaise: 15500_00 }}
+      priceChangedFrom={14000_00}
+      onConfirm={() => {}}
+    />,
+  );
+  expect(screen.getByText('The price changed from ₹14,000 to ₹15,500')).toBeTruthy();
+  await render(
+    <PriceCard
+      quote={{ item: 'Pickup time', oldPricePaise: 0, newPricePaise: 0, diffPaise: 0 }}
+      onConfirm={() => {}}
+    />,
+  );
+  expect(screen.getByText('Confirm change')).toBeTruthy();
+});

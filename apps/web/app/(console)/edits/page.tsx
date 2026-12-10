@@ -1,5 +1,7 @@
-import { Card } from '@/components/ui';
+import { EditsBoard } from './EditsBoard';
+
+export const metadata = { title: 'Edits · Holiday Tribe Ops' };
 
 export default function Page() {
-  return <Card className="py-12 text-center text-ink-muted">This page is being built.</Card>;
+  return <EditsBoard />;
 }
