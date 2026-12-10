@@ -1,0 +1,30 @@
+{
+  "name": "holidaytribe-intrip",
+  "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "typecheck": "turbo run typecheck",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "format": "prettier --write .",
+    "db:generate": "pnpm --filter @ht/db generate",
+    "db:migrate": "pnpm --filter @ht/db migrate",
+    "db:seed": "pnpm --filter @ht/db seed",
+    "db:reset": "pnpm --filter @ht/db reset",
+    "setup:env": "node scripts/setup-env.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.0",
+    "eslint": "^10.0.0",
+    "prettier": "^3.6.0",
+    "turbo": "^2.11.14",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.75.0",
+    "globals": "^17.0.0"
+  }
+}
