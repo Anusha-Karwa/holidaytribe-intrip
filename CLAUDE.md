@@ -19,6 +19,21 @@
 - All copy in `locales/{en,hi}.json`. Never hard-code secrets; commit only `.env.example`.
 - Phase workflow: build → typecheck/lint/test → update PROGRESS.md + CLAUDE.md → commit → STOP and report.
 
+## Conventions (from Phase 1)
+- Workspace packages are consumed as TS source (`main: src/index.ts`); Next uses `transpilePackages`.
+- DB columns: camelCase in TS, snake_case in SQL (`casing: 'snake_case'`). Enums are text enums from `@ht/shared/enums`.
+- Schema change → `pnpm db:generate` (drizzle-kit + embeds SQL into `packages/db/src/migrations.generated.ts`; never read the FS at runtime).
+- Seed ids are deterministic: `sid('booking:<seedKey>')`, `TRIP_IDS`, `PERSONAS` from `@ht/db/seed`.
+- Route handlers: wrap with `route()`, validate with `parseJson(req, zodSchema)`, auth with `requireAuth` + `requireTripMember`. Errors are `HttpError`; never leak stacks.
+- Effective trip time: `tripNow(db, tripId)` (demo clock aware). Never trust the phone clock.
+- Adapters: `adapters()` registry; `setAdapterOverrides()` in tests. Files only via signed URLs (`signFileUrl`).
+- Web tests call route handlers directly against in-memory PGlite (`PGLITE_DIR=memory://`, see vitest.config.ts).
+
 ## Decisions
 - (Phase 0) Gemini defaults: fast `gemini-3.5-flash-lite`, smart `gemini-3.8-flash`, embed `gemini-embedding-001` @ 768 dims — to be re-verified (function calling) in Phase 4.
 - (Phase 0) Local DB = PGlite until a Neon URL is provided.
+- (Phase 1) TypeScript 6.0.x (typescript-eslint peer range). ESLint 10 flat config at repo root.
+- (Phase 1) Neon driver: `drizzle-orm/neon-serverless` Pool (WebSocket; supports transactions). PGlite + `@electric-sql/pglite-pgvector`.
+- (Phase 1) Small custom migration runner (`__ht_migrations`) shared by both drivers.
+- (Phase 1) JWT HS256 via jose; access 1d, refresh 30d; ops also get an httpOnly cookie. Dev without JWT_SECRET uses a random per-process secret (prod requires it).
+- (Phase 1) Mock OTP `123456` whenever SMS is mocked; `demoHint` only returned in DEMO_MODE.
