@@ -74,7 +74,11 @@ The frequent jobs need a free external pinger. Create a free account at <https:/
 
 Optionally also add `/api/cron/feedback-scheduler` hourly. In demos the Ops Console also runs the SLA sweep on every queue poll, and the trip page has "Run Guardian now".
 
-## 4. Mobile app on a phone (Expo Go)
+## 4. Traveller app as a website (Expo web)
+
+A second Vercel project from the same repo, **Root Directory** `apps/mobile` (`apps/mobile/vercel.json` builds the Expo web export as a single-page app). Env: `EXPO_PUBLIC_API_URL=https://<web-app>.vercel.app`, `EXPO_PUBLIC_DEMO_MODE=true`. Then add the app's address to `CORS_ORIGINS` on the web project and redeploy it.
+
+## 5. Mobile app on a phone (Expo Go)
 
 1. Install **Expo Go** from the Play Store or App Store.
 2. In `apps/mobile/.env`, set the API URL:
