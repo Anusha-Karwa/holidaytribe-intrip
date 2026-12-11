@@ -9,7 +9,7 @@ Everything here is on free plans. Nothing below needs a paid account. Allow abou
    - **Pooled** (host contains `-pooler`) → `DATABASE_URL`
    - **Direct** (no `-pooler`) → `DATABASE_URL_UNPOOLED` (used for migrations)
 3. pgvector is enabled by the first migration (`CREATE EXTENSION IF NOT EXISTS vector`).
-4. From your machine, migrate and seed once:
+4. With `DEMO_MODE=true`, the Vercel build migrates **and seeds an empty database automatically** (demo trips + KPI demo data); it never touches a database that already has data. To do it by hand from your machine instead:
 
 ```bash
 DATABASE_URL='<pooled>' DATABASE_URL_UNPOOLED='<direct>' pnpm db:migrate
