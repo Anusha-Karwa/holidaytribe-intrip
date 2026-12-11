@@ -15,6 +15,14 @@ The full specification is in [`BUILD_SPEC.md`](./BUILD_SPEC.md); build status an
 | ---------------------------------------------------- | -------------------------------------------- | -------------------------------------- |
 | ![SEV1 ticket](docs/screenshots/ops-sev1-ticket.png) | ![Reviews](docs/screenshots/ops-reviews.png) | ![KPIs](docs/screenshots/ops-kpis.png) |
 
+## Live demo
+
+- **Traveller app (web):** https://holidaytribe-app.vercel.app — pick a persona on the sign-in screen (demo mode), or use OTP `123456`.
+- **Ops Console:** https://holidaytribe-intrip.vercel.app/login — sign in as the demo ops or admin persona.
+- **Health:** https://holidaytribe-intrip.vercel.app/api/health
+
+Both deploy from `main` on every push (Vercel, Singapore region, Neon free tier). All outside services run on their mocks; `DEMO.md` is the click-through script.
+
 ## Quick start (no keys needed)
 
 Requirements: Node 22+, pnpm 10 (`corepack enable`).

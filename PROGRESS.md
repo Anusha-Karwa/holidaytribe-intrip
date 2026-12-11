@@ -74,3 +74,11 @@ Gates: `pnpm typecheck && pnpm lint && pnpm test`.
 - The demo e2e script uses the Expo **web** build; on the web build the SOS "Alert Holiday Tribe" has no SMS app, so the alert is queued and reaches Ops once online (on a phone the SMS composer opens instead).
 - Live weather (Open-Meteo) changes which add-on wins on Day 3 (clear → snorkelling, which is over the ₹25,000 self-serve limit and goes to an expert); use `MOCK_WEATHER=rainy` for presentations.
 - Indian consulate (Bali) contact is flagged `verifyBeforeLaunch`; restaurants and hospitals are flagged sample listings.
+
+## Phase 10 — deployed (2026-12-11)
+
+- Web (API + Ops Console): https://holidaytribe-intrip.vercel.app (Vercel, region sin1, Neon free tier in Singapore). The build migrates and seeds an empty database when `DEMO_MODE=true`.
+- Traveller app (Expo web): https://holidaytribe-app.vercel.app (`apps/mobile/vercel.json`); the API allows it via `CORS_ORIGINS`.
+- `pnpm demo:e2e` with `WEB_URL`/`APP_URL` pointing at the live sites: all 10 steps pass, no page errors (SEV1 reached the queue in 508 ms).
+- Not set up: cron-job.org pingers for `/api/cron/guardian` (5 min) and `/api/cron/sla` (1 min). The Ops Console sweeps SLA on each queue poll and trips have "Run Guardian now"; Vercel runs the two daily crons.
+- Still mocked: Gemini (add `GEMINI_API_KEY` + `MOCK_LLM=false` in the Vercel project, then `POST /api/ops/kb/reembed`), Twilio, Razorpay, push.
